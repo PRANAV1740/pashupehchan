@@ -13,6 +13,8 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="pashu_test_"))
 os.environ.pop("DATABASE_URL", None)  # never let a real database URL leak into tests
+for _var in ("VERCEL", "PASHU_SERVERLESS"):  # tests run as a normal (non-serverless) host
+    os.environ.pop(_var, None)
 # CI also runs the suite against a disposable Postgres via PASHU_TEST_DATABASE_URL.
 os.environ["PASHU_DATABASE_URL"] = os.environ.get("PASHU_TEST_DATABASE_URL") or f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["PASHU_MEDIA_DIR"] = str(_TMP / "media")

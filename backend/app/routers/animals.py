@@ -110,9 +110,10 @@ async def enrol(
         if dupes:
             raise HTTPException(409, {"code": "possible_duplicate", "candidates": [d.model_dump() for d in dupes[:3]]})
 
-    # Only touch disk when configured to (off in production — the FS is ephemeral).
+    # Only touch disk when configured to (off in production and on serverless hosts —
+    # the filesystem is ephemeral or read-only).
     media_dir: Path | None = None
-    if settings.store_images and good:
+    if settings.images_on_disk and good:
         media_dir = settings.media_path / "noseprints" / animal_id
         media_dir.mkdir(parents=True, exist_ok=True)
     for data, sharpness, vector in good:

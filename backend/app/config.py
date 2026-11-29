@@ -9,6 +9,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -39,6 +40,11 @@ class Settings(BaseSettings):
     # free tier). With this off, startup refuses to run against an out-of-date schema
     # and `python -m app.migrate` must be run first.
     auto_migrate: bool = True
+    # Serverless hosting (Vercel functions). Vercel sets VERCEL=1 in every function,
+    # so this is detected automatically; PASHU_SERVERLESS overrides it. In this mode
+    # the engine keeps no connection pool (the database's pooler does that), images
+    # are never written to disk (read-only filesystem), and a real DATABASE_URL is required.
+    serverless: bool = Field(default_factory=lambda: bool(os.environ.get("VERCEL")))
 
     # Authentication (WS1).
     session_days: int = 30            # real sign-in sessions
@@ -81,6 +87,11 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()] or ["*"]
+
+    @property
+    def images_on_disk(self) -> bool:
+        """Write accepted nose photos to ``media_dir``? Never on serverless hosts."""
+        return self.store_images and not self.serverless
 
     @property
     def media_path(self) -> Path:

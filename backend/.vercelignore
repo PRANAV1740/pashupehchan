@@ -1,0 +1,13 @@
+# Not needed by the deployed function (keeps the upload and bundle small).
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+*.db-journal
+media/
+tests/
+noseprint_eval/
+eval_output/
+requirements-dev.txt
+requirements-ml.txt
+.env
