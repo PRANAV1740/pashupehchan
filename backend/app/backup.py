@@ -40,7 +40,12 @@ def _app_tables(md: MetaData) -> list[Table]:
 
 
 def _encode(value: Any) -> Any:
-    if isinstance(value, (datetime, date)):
+    # Canonical form so the same data hashes identically across dialects:
+    # Postgres returns tz-aware datetimes, SQLite returns naive ones (stored as UTC).
+    if isinstance(value, datetime):
+        value = value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+        return value.isoformat()
+    if isinstance(value, date):
         return value.isoformat()
     return value
 
@@ -49,8 +54,7 @@ def _decode(value: Any, column) -> Any:
     if value is None:
         return None
     if isinstance(column.type, DateTime):
-        dt = datetime.fromisoformat(value)
-        return dt if dt.tzinfo or not column.type.timezone else dt.replace(tzinfo=timezone.utc)
+        return datetime.fromisoformat(value)  # always UTC-aware (see _encode)
     if isinstance(column.type, Date):
         return date.fromisoformat(value)
     return value
