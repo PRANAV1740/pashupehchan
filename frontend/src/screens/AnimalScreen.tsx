@@ -12,12 +12,13 @@ interface Props {
   reminders: Reminder[];
   canLog: boolean;
   onVoiceLog: () => void;
-  onReminderDone?: (id: string) => void;
+  onReminderDone?: (id: string) => Promise<void> | void;
   onReportProblem: () => void;
 }
 
 const EVENT_EMOJI: Record<string, string> = {
   vaccination: "💉",
+  deworming: "🪱",
   illness: "🤒",
   breeding: "🐣",
   triage: "🚦",
@@ -85,11 +86,23 @@ export default function AnimalScreen({ animal, animalId, reminders, canLog, onVo
               <div>
                 <div className="name" style={{ fontSize: 16 }}>
                   {t(`event.${e.type}` as TKey)}
+                  {e.vaccine ? ` · ${t(`vaccine.${e.vaccine}` as TKey)}` : ""}
                 </div>
                 <div className="meta">
                   {e.occurred_on}
                   {e.note_text ? ` · ${e.note_text}` : ""}
                 </div>
+                {e.reminder_changes
+                  .filter((c) => c.action === "completed")
+                  .map((c) => {
+                    const next = e.reminder_changes.find((n) => n.action === "created" && n.type === c.type);
+                    return (
+                      <div key={c.reminder_id} className="meta trace">
+                        ✓ {t("passbook.completed", { label: t(`vaccine.${c.type}` as TKey) })}
+                        {next ? ` · ${t("passbook.nextDue", { date: next.due_on })}` : ""}
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           ))}

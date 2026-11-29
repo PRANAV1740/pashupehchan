@@ -40,6 +40,23 @@ def test_legacy_create_all_database_is_stamped_then_upgraded(tmp_root):
     assert "alembic_version" in inspect(eng).get_table_names()
 
 
+def test_0003_normalises_legacy_events_and_backfills_schedules(tmp_root):
+    eng = engine_for(f"sqlite:///{(tmp_root / 'legacy3.db').as_posix()}")
+    migrate(eng, revision="0002_auth")
+    with eng.begin() as conn:
+        conn.execute(text("INSERT INTO households (id, name, share_code, is_demo, created_at) VALUES ('h', 'H', 'C', 0, '2026-01-01')"))
+        conn.execute(text("INSERT INTO animals (id, household_id, name, species, created_at) VALUES ('a', 'h', 'A', 'buffalo', '2026-01-01')"))
+        conn.execute(text("INSERT INTO events (id, animal_id, type, source, occurred_on, created_at) VALUES ('e1', 'a', 'fmd', 'manual', '2026-01-02', '2026-01-02')"))
+        conn.execute(text("INSERT INTO events (id, animal_id, type, payload_json, source, occurred_on, created_at) VALUES ('e2', 'a', 'deworm', '{\"x\": 1}', 'manual', '2026-01-02', '2026-01-02')"))
+    migrate(eng, revision="0003_events")
+    with eng.connect() as conn:
+        rows = dict(conn.execute(text("SELECT id, type FROM events")).all())
+        assert rows == {"e1": "vaccination", "e2": "deworming"}
+        assert conn.execute(text("SELECT payload_json FROM events WHERE id='e1'")).scalar() == '{"vaccine": "fmd"}'
+        types = sorted(r[0] for r in conn.execute(text("SELECT type FROM reminders WHERE animal_id='a'")))
+        assert types == ["deworm", "fmd", "hs"]  # buffalo: no BQ
+
+
 def test_migrate_is_idempotent(tmp_root):
     eng = engine_for(f"sqlite:///{(tmp_root / 'twice.db').as_posix()}")
     migrate(eng)

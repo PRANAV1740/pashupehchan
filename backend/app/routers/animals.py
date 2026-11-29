@@ -40,9 +40,9 @@ def create_animal(
     )
     db.add(animal)
     db.flush()
+    seed_reminders(db, animal, commit=False)  # start the schedule in the same transaction
     audit(db, "animal.create", principal=principal, resource_type="animal", resource_id=animal.id, household_id=hh.id)
     db.commit()
-    seed_reminders(db, animal)  # start the vaccination schedule for this animal
     return animal_to_out(animal)
 
 

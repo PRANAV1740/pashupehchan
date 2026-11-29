@@ -124,14 +124,26 @@ export interface IdentifyResult {
   message: string;
 }
 
+export type VaccineKey = "fmd" | "hs" | "bq";
+
+export interface ReminderChange {
+  reminder_id: string;
+  type: string;
+  action: "completed" | "created";
+  due_on: string;
+}
+
 export interface AppEvent {
   id: string;
   animal_id: string;
   type: string;
+  vaccine: VaccineKey | null;
   note_text: string | null;
   source: string;
   occurred_on: string;
+  client_id: string | null;
   created_at: string;
+  reminder_changes: ReminderChange[];
 }
 
 export interface Reminder {
@@ -141,4 +153,8 @@ export interface Reminder {
   label: string;
   due_on: string;
   status: string;
+  completed_on?: string | null;
+  completed_by_event_id?: string | null;
+  completion_source?: string | null;
+  source_event_id?: string | null;
 }
