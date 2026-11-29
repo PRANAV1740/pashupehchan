@@ -295,3 +295,16 @@ textarea.input { font-family: inherit; resize: vertical; }
 .meta.sync-synced { color: var(--primary); }
 .update-strip { background: var(--primary); color: #fff; padding: 8px 12px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .update-strip .done-btn { color: #fff; border-color: #fff; min-height: 36px; padding: 6px 12px; }
+
+/* ---- WS7: organisation dashboard ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.stat.warn { border-color: var(--amber); }
+.stat-value { font-size: 24px; font-weight: 800; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th, .tbl td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.tbl th { color: var(--muted); font-weight: 700; font-size: 12px; }
+.warn-text { color: var(--red); font-weight: 700; }
+.roster-row { padding: 10px 14px; display: grid; gap: 4px; }
+.org-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; }

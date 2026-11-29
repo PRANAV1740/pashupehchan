@@ -13,10 +13,13 @@ import type {
   MatchCandidate,
   Me,
   OrgPublic,
+  OrgSummary,
   Reminder,
+  RosterRow,
   Scope,
   SessionInfo,
   VaccineKey,
+  Worklist,
 } from "./types";
 
 // Production: set VITE_API_URL to the deployed backend. Falls back to localhost for dev.
@@ -248,5 +251,36 @@ export const api = {
   },
   orgCases(orgId: string): Promise<HealthCase[]> {
     return request(`/orgs/${orgId}/cases`);
+  },
+
+  // ---------------------------------------------------- organisations (WS7)
+  getHousehold(id: string): Promise<HouseholdAccess> {
+    return request(`/households/${id}`);
+  },
+  orgSummary(orgId: string, village?: string): Promise<OrgSummary> {
+    return request(`/orgs/${orgId}/summary${village ? `?village=${encodeURIComponent(village)}` : ""}`);
+  },
+  orgRoster(orgId: string, village?: string): Promise<RosterRow[]> {
+    return request(`/orgs/${orgId}/roster${village ? `?village=${encodeURIComponent(village)}` : ""}`);
+  },
+  orgWorklist(orgId: string, village?: string): Promise<Worklist> {
+    return request(`/orgs/${orgId}/worklist${village ? `?village=${encodeURIComponent(village)}` : ""}`);
+  },
+  orgMembers(orgId: string): Promise<{ user_id: string; name: string; phone: string; role: string }[]> {
+    return request(`/orgs/${orgId}/members`);
+  },
+  assignStaff(orgId: string, householdId: string, userId: string): Promise<unknown> {
+    return request(`/orgs/${orgId}/assignments`, json({ household_id: householdId, user_id: userId }));
+  },
+  /** Admin-only CSV of permitted fields; the server records every export. */
+  async exportCsv(orgId: string, kind: "animals" | "overdue" | "cases"): Promise<{ blob: Blob; filename: string }> {
+    const token = getToken();
+    const res = await fetch(`${BASE}/orgs/${orgId}/export.csv?kind=${kind}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new ApiError(res.status, res.status === 403 ? "forbidden" : res.statusText);
+    const cd = res.headers.get("Content-Disposition") ?? "";
+    const filename = /filename="([^"]+)"/.exec(cd)?.[1] ?? `pashupehchan-${kind}.csv`;
+    return { blob: await res.blob(), filename };
   },
 };

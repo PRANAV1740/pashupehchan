@@ -7,12 +7,13 @@ interface Props {
   currentId: string | null;
   onPick: (h: HouseholdAccess) => void;
   onShare: () => void;
+  onOpenOrg: (orgId: string) => void;
   onSignOut: () => void;
   onClose: () => void;
 }
 
 /** Account sheet: who is signed in, which households they may open, sign out. */
-export default function AccountSheet({ me, currentId, onPick, onShare, onSignOut, onClose }: Props) {
+export default function AccountSheet({ me, currentId, onPick, onShare, onOpenOrg, onSignOut, onClose }: Props) {
   const { t } = useI18n();
   const current = me.households.find((h) => h.id === currentId);
   return (
@@ -58,9 +59,14 @@ export default function AccountSheet({ me, currentId, onPick, onShare, onSignOut
             <div className="section-title">{t("account.orgs")}</div>
             <div className="card">
               {me.orgs.map((o) => (
-                <div key={o.org_id} className="meta">
-                  {o.org_name} · {t(`role.${o.role}` as TKey)}
-                  {o.join_code ? ` · ${t("consent.code")}: ${o.join_code}` : ""}
+                <div key={o.org_id} className="org-row">
+                  <div className="meta">
+                    {o.org_name} · {t(`role.${o.role}` as TKey)}
+                    {o.join_code ? ` · ${t("consent.code")}: ${o.join_code}` : ""}
+                  </div>
+                  <button className="done-btn" onClick={() => onOpenOrg(o.org_id)}>
+                    {t("org.open")}
+                  </button>
                 </div>
               ))}
             </div>

@@ -236,3 +236,39 @@ export interface HealthCase {
   updated_at: string;
   timeline: CaseEvent[];
 }
+
+// ------------------------------------------------------------ organisations (WS7)
+
+export interface OrgSummary {
+  generated_on: string;
+  org: { id: string; name: string; is_demo: boolean };
+  totals: {
+    households: number;
+    animals: number;
+    villages: number;
+    coverage_pct: number | null;
+    overdue_vaccinations: number;
+    open_alerts: number;
+    open_cases: number;
+    followups_overdue: number;
+  };
+  villages: { village: string; animals: number; coverage_pct: number | null; overdue: number; alerts: number }[];
+}
+
+export interface RosterRow {
+  household_id: string;
+  name: string;
+  village: string;
+  is_demo: boolean;
+  scopes: Scope[];
+  consent_expires_at: string | null;
+  animals: number | null;
+  staff: { user_id: string; name: string; role: string }[];
+}
+
+export interface Worklist {
+  generated_on: string;
+  overdue_vaccinations: { animal: string; species: string; item: string; due_on: string; days_overdue: number; household: string; village: string }[];
+  open_cases: { case_id: string; animal: string; level: Level | null; status: CaseStatus; household: string; village: string; follow_up_due_on: string | null; assignee_user_id: string | null }[];
+  followups_overdue: Worklist["open_cases"];
+}
