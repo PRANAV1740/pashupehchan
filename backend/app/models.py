@@ -281,3 +281,110 @@ class AuditLog(Base):
     org_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     detail_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+# --------------------------------------------------------------------------- #
+# Health cases and the agent's timeline (WS5)
+# --------------------------------------------------------------------------- #
+
+
+class Case(Base):
+    """A reported health concern for one animal, moved through a fixed state
+    machine (app/cases/state.py) by people and by the rules-only agent."""
+
+    __tablename__ = "cases"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
+    animal_id: Mapped[str] = mapped_column(ForeignKey("animals.id"), index=True)
+    created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(30), index=True)
+    idempotency_key: Mapped[str] = mapped_column(String(64), unique=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+
+    # How the animal was identified, and whether a person confirmed it.
+    identity_method: Mapped[str] = mapped_column(String(30))  # nose_match | nose_review | manual_select
+    identity_similarity: Mapped[float | None] = mapped_column(Float, nullable=True)
+    identity_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Farmer-reported facts (symptoms they confirmed, their own words, their answers) …
+    reported_symptoms_csv: Mapped[str] = mapped_column(String(200), default="")
+    reported_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answers_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # … versus fields the system extracted from those words (suggestions only) …
+    extracted_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # … versus the generated (template) summary and the record fields it cites.
+    summary_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary_sources_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    triage_level: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    triage_rule_version: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    triage_reasons_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    share_decision: Mapped[str | None] = mapped_column(String(10), nullable=True)  # approved | declined
+    share_org_id: Mapped[str | None] = mapped_column(ForeignKey("organisations.id"), nullable=True, index=True)
+    share_decided_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    share_decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    assignee_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    delivery_status: Mapped[str] = mapped_column(String(20), default="not_sent")  # not_sent|pending|delivered|failed
+    external_notice: Mapped[str] = mapped_column(String(20), default="none")  # none | simulated (never "sent")
+    delivery_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    last_error: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    demo_fail_routing: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # demo-only failure drill
+
+    follow_up_due_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    outcome: Mapped[str | None] = mapped_column(String(20), nullable=True)  # improved|same|worse|died|other
+    outcome_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+    animal: Mapped[Animal] = relationship()
+    household: Mapped[Household] = relationship()
+
+    @staticmethod
+    def _load(raw: str | None, default):
+        return json.loads(raw) if raw else default
+
+    @property
+    def reported_symptoms(self) -> list[str]:
+        return [s for s in self.reported_symptoms_csv.split(",") if s]
+
+    @property
+    def answers(self) -> dict:
+        return self._load(self.answers_json, {})
+
+    @property
+    def extracted(self) -> dict:
+        return self._load(self.extracted_json, {})
+
+    @property
+    def triage_reasons(self) -> list:
+        return self._load(self.triage_reasons_json, [])
+
+    @property
+    def summary_sources(self) -> list:
+        return self._load(self.summary_sources_json, [])
+
+
+class CaseEvent(Base):
+    """Append-only case timeline: state changes, agent tool calls (with input and
+    output), questions/answers, approvals, delivery attempts, errors."""
+
+    __tablename__ = "case_events"
+    __table_args__ = (UniqueConstraint("case_id", "seq", name="uq_case_event_seq"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    actor_kind: Mapped[str] = mapped_column(String(10))  # user | agent | system
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    kind: Mapped[str] = mapped_column(String(30))  # state_change | tool_call | question | answer | approval | delivery | error | note
+    from_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    to_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    tool: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    input_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    output_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    message: Mapped[str | None] = mapped_column(String(300), nullable=True)

@@ -1,0 +1,29 @@
+{
+  "version": "triage-v1",
+  "vet_review": "pending",
+  "helpline": "1962",
+  "note": "Deterministic red-flag rules. Sorts urgency only; never names a disease or a medicine. MUST be reviewed and signed off by a veterinarian before field use. A byte-identical copy lives at frontend/src/triage/rules_v1.json (checked by a test). Clarifying questions are skipped when any red flag is reported, so urgent help is never delayed by questions.",
+  "symptoms": [
+    { "key": "cantStand", "severity": "red" },
+    { "key": "bloat", "severity": "red" },
+    { "key": "breathing", "severity": "red" },
+    { "key": "bleeding", "severity": "red" },
+    { "key": "calving", "severity": "red" },
+    { "key": "notEating", "severity": "red" },
+    { "key": "eatingLess", "severity": "amber" },
+    { "key": "lame", "severity": "amber" },
+    { "key": "looseDung", "severity": "amber" },
+    { "key": "lessMilk", "severity": "amber" },
+    { "key": "dull", "severity": "amber" }
+  ],
+  "skip_questions_if_any_symptom_is": "red",
+  "questions": [
+    { "key": "since", "options": ["today", "days1to2", "moreThan2"], "ask_unless_symptom": [] },
+    { "key": "drinking", "options": ["normal", "less", "none"], "ask_unless_symptom": ["notEating"] }
+  ],
+  "escalations": [
+    { "id": "not_drinking", "when_answer": { "drinking": "none" }, "level": "red" },
+    { "id": "amber_for_days", "when_answer": { "since": "moreThan2" }, "when_level": "amber", "level": "amber" }
+  ],
+  "follow_up_days": { "red": 1, "amber": 1, "green": 1 }
+}

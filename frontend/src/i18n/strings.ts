@@ -14,6 +14,7 @@
  */
 import { authEn, authExt } from "./ext/auth";
 import { eventsEn, eventsExt } from "./ext/events";
+import { casesEn, casesExt } from "./ext/cases";
 
 export type Lang ="en" | "hi" | "mr" | "gu" | "pa" | "bn" | "ta" | "te" | "kn";
 
@@ -172,6 +173,7 @@ export const en = {
   "lang.change": "Language",
   ...authEn,
   ...eventsEn,
+  ...casesEn,
 } as const;
 
 export type TKey = keyof typeof en;
@@ -1403,7 +1405,7 @@ const connExt: Partial<Record<Lang, Partial<Dict>>> = {
 };
 
 // Every per-language extension, merged in order (later ones win).
-const EXTENSIONS: Partial<Record<Lang, Partial<Dict>>>[] = [voiceExt, remindExt, triageExt, connExt, authExt, eventsExt];
+const EXTENSIONS: Partial<Record<Lang, Partial<Dict>>>[] = [voiceExt, remindExt, triageExt, connExt, authExt, eventsExt, casesExt];
 
 function build(lang: Exclude<Lang, "en">, base: Partial<Dict>): Partial<Dict> {
   return Object.assign({}, base, ...EXTENSIONS.map((ext) => ext[lang] ?? {}));

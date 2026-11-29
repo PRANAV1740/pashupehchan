@@ -301,3 +301,109 @@ class ReminderDoneIn(BaseModel):
         if self.done_on is not None and self.done_on > date.today():
             raise ValueError("done_on cannot be in the future")
         return self
+
+
+# ------------------------------------------------------------- cases (WS5)
+
+IdentityMethod = Literal["nose_match", "nose_review", "manual_select"]
+_KEY = r"^[A-Za-z0-9_-]+$"
+
+
+class CaseExtractIn(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class CaseCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    animal_id: str
+    idempotency_key: str = Field(min_length=8, max_length=64, pattern=_KEY)
+    identity_method: IdentityMethod
+    identity_similarity: float | None = Field(default=None, ge=-1, le=1)
+    identity_confirmed: bool = False
+    symptoms: list[str] = Field(default_factory=list, max_length=20)
+    text: str | None = Field(default=None, max_length=1000)
+    # Demo sessions only: make the first routing attempt fail, to show recovery.
+    simulate_routing_failure: bool = False
+
+
+class VersionedIn(BaseModel):
+    expected_version: int | None = None
+
+
+class CaseIdentityIn(VersionedIn):
+    confirmed: bool
+
+
+class CaseAnswersIn(VersionedIn):
+    answers: dict[str, str] = Field(min_length=1)
+
+
+class CaseShareIn(VersionedIn):
+    approve: bool
+    org_id: str | None = None
+
+
+class CaseStatusIn(VersionedIn):
+    to: Literal["in_progress", "follow_up_due"]
+    note: str | None = Field(default=None, max_length=300)
+
+
+class CaseOutcomeIn(VersionedIn):
+    outcome: Literal["improved", "same", "worse", "died", "other"]
+    note: str | None = Field(default=None, max_length=500)
+
+
+class CaseEventOut(BaseModel):
+    seq: int
+    at: datetime
+    actor_kind: str
+    kind: str
+    from_status: str | None
+    to_status: str | None
+    tool: str | None
+    input: dict | list | None
+    output: dict | list | None
+    message: str | None
+
+
+class CaseOut(BaseModel):
+    id: str
+    household_id: str
+    animal_id: str
+    animal_name: str
+    species: str
+    status: str
+    version: int
+    waiting_for: str | None
+    identity_method: str
+    identity_similarity: float | None
+    identity_confirmed: bool
+    reported_symptoms: list[str]
+    reported_text: str | None
+    answers: dict
+    extracted: dict
+    questions: list[dict]
+    summary_text: str | None
+    summary_sources: list
+    triage_level: str | None
+    triage_rule_version: str | None
+    triage_reasons: list
+    vet_review: str
+    share_decision: str | None
+    share_candidates: list[dict]
+    share_org_id: str | None
+    share_org_name: str | None
+    assignee_name: str | None
+    delivery_status: str
+    external_notice: str
+    delivery_attempts: int
+    can_retry: bool
+    last_error: str | None
+    follow_up_due_on: date | None
+    outcome: str | None
+    outcome_note: str | None
+    is_demo: bool
+    created_at: datetime
+    updated_at: datetime
+    timeline: list[CaseEventOut] = Field(default_factory=list)
