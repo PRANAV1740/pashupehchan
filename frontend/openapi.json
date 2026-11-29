@@ -1,0 +1,4666 @@
+{
+ "components": {
+  "schemas": {
+   "AnimalCreate": {
+    "properties": {
+     "approx_age_months": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approx Age Months"
+     },
+     "ear_tag_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ear Tag Number"
+     },
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "species": {
+      "default": "cattle",
+      "title": "Species",
+      "type": "string"
+     }
+    },
+    "required": [
+     "household_id",
+     "name"
+    ],
+    "title": "AnimalCreate",
+    "type": "object"
+   },
+   "AnimalOut": {
+    "properties": {
+     "approx_age_months": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approx Age Months"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "ear_tag_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ear Tag Number"
+     },
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "noseprint_count": {
+      "default": 0,
+      "title": "Noseprint Count",
+      "type": "integer"
+     },
+     "species": {
+      "title": "Species",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "household_id",
+     "name",
+     "species",
+     "approx_age_months",
+     "ear_tag_number",
+     "created_at"
+    ],
+    "title": "AnimalOut",
+    "type": "object"
+   },
+   "AssignmentIn": {
+    "properties": {
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "household_id",
+     "user_id"
+    ],
+    "title": "AssignmentIn",
+    "type": "object"
+   },
+   "AssignmentOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "org_id": {
+      "title": "Org Id",
+      "type": "string"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "org_id",
+     "household_id",
+     "user_id",
+     "created_at",
+     "ended_at"
+    ],
+    "title": "AssignmentOut",
+    "type": "object"
+   },
+   "Body_duplicate_check_households__household_id__duplicate_check_post": {
+    "properties": {
+     "files": {
+      "items": {
+       "format": "binary",
+       "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+     }
+    },
+    "required": [
+     "files"
+    ],
+    "title": "Body_duplicate_check_households__household_id__duplicate_check_post",
+    "type": "object"
+   },
+   "Body_enrol_animals__animal_id__enrol_post": {
+    "properties": {
+     "confirm_new": {
+      "default": false,
+      "title": "Confirm New",
+      "type": "boolean"
+     },
+     "files": {
+      "items": {
+       "format": "binary",
+       "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+     }
+    },
+    "required": [
+     "files"
+    ],
+    "title": "Body_enrol_animals__animal_id__enrol_post",
+    "type": "object"
+   },
+   "Body_identify_animal_households__household_id__identify_post": {
+    "properties": {
+     "file": {
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_identify_animal_households__household_id__identify_post",
+    "type": "object"
+   },
+   "CaseAnswersIn": {
+    "properties": {
+     "answers": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "minProperties": 1,
+      "title": "Answers",
+      "type": "object"
+     },
+     "expected_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     }
+    },
+    "required": [
+     "answers"
+    ],
+    "title": "CaseAnswersIn",
+    "type": "object"
+   },
+   "CaseCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "idempotency_key": {
+      "maxLength": 64,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "title": "Idempotency Key",
+      "type": "string"
+     },
+     "identity_confirmed": {
+      "default": false,
+      "title": "Identity Confirmed",
+      "type": "boolean"
+     },
+     "identity_method": {
+      "enum": [
+       "nose_match",
+       "nose_review",
+       "manual_select"
+      ],
+      "title": "Identity Method",
+      "type": "string"
+     },
+     "identity_similarity": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Identity Similarity"
+     },
+     "simulate_routing_failure": {
+      "default": false,
+      "title": "Simulate Routing Failure",
+      "type": "boolean"
+     },
+     "symptoms": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Symptoms",
+      "type": "array"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "required": [
+     "animal_id",
+     "idempotency_key",
+     "identity_method"
+    ],
+    "title": "CaseCreate",
+    "type": "object"
+   },
+   "CaseEventOut": {
+    "properties": {
+     "actor_kind": {
+      "title": "Actor Kind",
+      "type": "string"
+     },
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "from_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Status"
+     },
+     "input": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "items": {},
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Input"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "output": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "items": {},
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Output"
+     },
+     "seq": {
+      "title": "Seq",
+      "type": "integer"
+     },
+     "to_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Status"
+     },
+     "tool": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tool"
+     }
+    },
+    "required": [
+     "seq",
+     "at",
+     "actor_kind",
+     "kind",
+     "from_status",
+     "to_status",
+     "tool",
+     "input",
+     "output",
+     "message"
+    ],
+    "title": "CaseEventOut",
+    "type": "object"
+   },
+   "CaseExtractIn": {
+    "properties": {
+     "text": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "CaseExtractIn",
+    "type": "object"
+   },
+   "CaseIdentityIn": {
+    "properties": {
+     "confirmed": {
+      "title": "Confirmed",
+      "type": "boolean"
+     },
+     "expected_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     }
+    },
+    "required": [
+     "confirmed"
+    ],
+    "title": "CaseIdentityIn",
+    "type": "object"
+   },
+   "CaseOut": {
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "animal_name": {
+      "title": "Animal Name",
+      "type": "string"
+     },
+     "answers": {
+      "title": "Answers",
+      "type": "object"
+     },
+     "assignee_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignee Name"
+     },
+     "can_retry": {
+      "title": "Can Retry",
+      "type": "boolean"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "delivery_attempts": {
+      "title": "Delivery Attempts",
+      "type": "integer"
+     },
+     "delivery_status": {
+      "title": "Delivery Status",
+      "type": "string"
+     },
+     "external_notice": {
+      "title": "External Notice",
+      "type": "string"
+     },
+     "extracted": {
+      "title": "Extracted",
+      "type": "object"
+     },
+     "follow_up_due_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up Due On"
+     },
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "identity_confirmed": {
+      "title": "Identity Confirmed",
+      "type": "boolean"
+     },
+     "identity_method": {
+      "title": "Identity Method",
+      "type": "string"
+     },
+     "identity_similarity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Identity Similarity"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "outcome_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome Note"
+     },
+     "questions": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Questions",
+      "type": "array"
+     },
+     "reported_symptoms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reported Symptoms",
+      "type": "array"
+     },
+     "reported_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reported Text"
+     },
+     "share_candidates": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Share Candidates",
+      "type": "array"
+     },
+     "share_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share Decision"
+     },
+     "share_org_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share Org Id"
+     },
+     "share_org_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share Org Name"
+     },
+     "species": {
+      "title": "Species",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "summary_sources": {
+      "items": {},
+      "title": "Summary Sources",
+      "type": "array"
+     },
+     "summary_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary Text"
+     },
+     "timeline": {
+      "items": {
+       "$ref": "#/components/schemas/CaseEventOut"
+      },
+      "title": "Timeline",
+      "type": "array"
+     },
+     "triage_level": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Triage Level"
+     },
+     "triage_reasons": {
+      "items": {},
+      "title": "Triage Reasons",
+      "type": "array"
+     },
+     "triage_rule_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Triage Rule Version"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     },
+     "vet_review": {
+      "title": "Vet Review",
+      "type": "string"
+     },
+     "waiting_for": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Waiting For"
+     }
+    },
+    "required": [
+     "id",
+     "household_id",
+     "animal_id",
+     "animal_name",
+     "species",
+     "status",
+     "version",
+     "waiting_for",
+     "identity_method",
+     "identity_similarity",
+     "identity_confirmed",
+     "reported_symptoms",
+     "reported_text",
+     "answers",
+     "extracted",
+     "questions",
+     "summary_text",
+     "summary_sources",
+     "triage_level",
+     "triage_rule_version",
+     "triage_reasons",
+     "vet_review",
+     "share_decision",
+     "share_candidates",
+     "share_org_id",
+     "share_org_name",
+     "assignee_name",
+     "delivery_status",
+     "external_notice",
+     "delivery_attempts",
+     "can_retry",
+     "last_error",
+     "follow_up_due_on",
+     "outcome",
+     "outcome_note",
+     "is_demo",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "CaseOut",
+    "type": "object"
+   },
+   "CaseOutcomeIn": {
+    "properties": {
+     "expected_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "outcome": {
+      "enum": [
+       "improved",
+       "same",
+       "worse",
+       "died",
+       "other"
+      ],
+      "title": "Outcome",
+      "type": "string"
+     }
+    },
+    "required": [
+     "outcome"
+    ],
+    "title": "CaseOutcomeIn",
+    "type": "object"
+   },
+   "CaseShareIn": {
+    "properties": {
+     "approve": {
+      "title": "Approve",
+      "type": "boolean"
+     },
+     "expected_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     },
+     "org_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Org Id"
+     }
+    },
+    "required": [
+     "approve"
+    ],
+    "title": "CaseShareIn",
+    "type": "object"
+   },
+   "CaseStatusIn": {
+    "properties": {
+     "expected_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "to": {
+      "enum": [
+       "in_progress",
+       "follow_up_due"
+      ],
+      "title": "To",
+      "type": "string"
+     }
+    },
+    "required": [
+     "to"
+    ],
+    "title": "CaseStatusIn",
+    "type": "object"
+   },
+   "ConsentIn": {
+    "properties": {
+     "expires_in_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": 180,
+      "title": "Expires In Days"
+     },
+     "org_code": {
+      "maxLength": 12,
+      "minLength": 4,
+      "title": "Org Code",
+      "type": "string"
+     },
+     "scopes": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Scopes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "org_code",
+     "scopes"
+    ],
+    "title": "ConsentIn",
+    "type": "object"
+   },
+   "ConsentOut": {
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "granted_at": {
+      "format": "date-time",
+      "title": "Granted At",
+      "type": "string"
+     },
+     "granted_by_user_id": {
+      "title": "Granted By User Id",
+      "type": "string"
+     },
+     "household_id": {
+      "title": "Household Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "org_id": {
+      "title": "Org Id",
+      "type": "string"
+     },
+     "org_name": {
+      "title": "Org Name",
+      "type": "string"
+     },
+     "revoked_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revoked At"
+     },
+     "scopes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "household_id",
+     "org_id",
+     "org_name",
+     "scopes",
+     "granted_by_user_id",
+     "granted_at",
+     "expires_at",
+     "revoked_at",
+     "status"
+    ],
+    "title": "ConsentOut",
+    "type": "object"
+   },
+   "DemoAccountOut": {
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone",
+     "name",
+     "description"
+    ],
+    "title": "DemoAccountOut",
+    "type": "object"
+   },
+   "DemoOtpOut": {
+    "properties": {
+     "expires_in_seconds": {
+      "title": "Expires In Seconds",
+      "type": "integer"
+     },
+     "notice": {
+      "title": "Notice",
+      "type": "string"
+     },
+     "otp": {
+      "title": "Otp",
+      "type": "string"
+     },
+     "simulated": {
+      "default": true,
+      "title": "Simulated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "otp",
+     "expires_in_seconds",
+     "notice"
+    ],
+    "title": "DemoOtpOut",
+    "type": "object"
+   },
+   "DemoOtpRequestIn": {
+    "properties": {
+     "phone": {
+      "maxLength": 20,
+      "minLength": 4,
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone"
+    ],
+    "title": "DemoOtpRequestIn",
+    "type": "object"
+   },
+   "DemoOtpVerifyIn": {
+    "properties": {
+     "otp": {
+      "maxLength": 8,
+      "minLength": 4,
+      "title": "Otp",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "minLength": 4,
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone",
+     "otp"
+    ],
+    "title": "DemoOtpVerifyIn",
+    "type": "object"
+   },
+   "DuplicateCheckResult": {
+    "properties": {
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/MatchCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+     },
+     "threshold": {
+      "title": "Threshold",
+      "type": "number"
+     }
+    },
+    "required": [
+     "threshold"
+    ],
+    "title": "DuplicateCheckResult",
+    "type": "object"
+   },
+   "EnrolResult": {
+    "properties": {
+     "accepted_shots": {
+      "title": "Accepted Shots",
+      "type": "integer"
+     },
+     "animal": {
+      "$ref": "#/components/schemas/AnimalOut"
+     },
+     "rejected": {
+      "items": {
+       "$ref": "#/components/schemas/QualityReport"
+      },
+      "title": "Rejected",
+      "type": "array"
+     }
+    },
+    "required": [
+     "animal",
+     "accepted_shots"
+    ],
+    "title": "EnrolResult",
+    "type": "object"
+   },
+   "EventCreate": {
+    "additionalProperties": false,
+    "description": "A health-record event. Unknown types or vaccine keys are rejected (422).",
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "client_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "minLength": 8,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Id"
+     },
+     "note_text": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Text"
+     },
+     "occurred_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred On"
+     },
+     "payload": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payload"
+     },
+     "source": {
+      "default": "manual",
+      "enum": [
+       "manual",
+       "voice",
+       "icon",
+       "triage",
+       "offline",
+       "case"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "vaccination",
+       "deworming",
+       "illness",
+       "breeding",
+       "note",
+       "triage"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "vaccine": {
+      "anyOf": [
+       {
+        "enum": [
+         "fmd",
+         "hs",
+         "bq"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vaccine"
+     }
+    },
+    "required": [
+     "animal_id",
+     "type"
+    ],
+    "title": "EventCreate",
+    "type": "object"
+   },
+   "EventOut": {
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "client_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Id"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "note_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Text"
+     },
+     "occurred_on": {
+      "format": "date",
+      "title": "Occurred On",
+      "type": "string"
+     },
+     "reminder_changes": {
+      "items": {
+       "$ref": "#/components/schemas/ReminderChangeOut"
+      },
+      "title": "Reminder Changes",
+      "type": "array"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     },
+     "vaccine": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vaccine"
+     }
+    },
+    "required": [
+     "id",
+     "animal_id",
+     "type",
+     "note_text",
+     "source",
+     "occurred_on",
+     "created_at"
+    ],
+    "title": "EventOut",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HouseholdAccessOut": {
+    "description": "A household plus how the signed-in user reaches it.",
+    "properties": {
+     "access_via": {
+      "title": "Access Via",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "default": false,
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "org_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Org Id"
+     },
+     "org_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Org Name"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "scopes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array"
+     },
+     "share_code": {
+      "title": "Share Code",
+      "type": "string"
+     },
+     "village": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Village"
+     },
+     "write_scopes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Write Scopes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "village",
+     "share_code",
+     "created_at",
+     "access_via",
+     "role",
+     "scopes",
+     "write_scopes"
+    ],
+    "title": "HouseholdAccessOut",
+    "type": "object"
+   },
+   "HouseholdCreate": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "village": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Village"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "HouseholdCreate",
+    "type": "object"
+   },
+   "HouseholdOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "default": false,
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "share_code": {
+      "title": "Share Code",
+      "type": "string"
+     },
+     "village": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Village"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "village",
+     "share_code",
+     "created_at"
+    ],
+    "title": "HouseholdOut",
+    "type": "object"
+   },
+   "IdentifyResult": {
+    "properties": {
+     "best": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MatchCandidate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/MatchCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+     },
+     "decision": {
+      "title": "Decision",
+      "type": "string"
+     },
+     "embedder": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Embedder"
+     },
+     "gallery_prints": {
+      "default": 0,
+      "title": "Gallery Prints",
+      "type": "integer"
+     },
+     "incompatible_prints": {
+      "default": 0,
+      "title": "Incompatible Prints",
+      "type": "integer"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "quality": {
+      "$ref": "#/components/schemas/QualityReport"
+     },
+     "thresholds": {
+      "default": "default-uncalibrated",
+      "title": "Thresholds",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision",
+     "quality",
+     "message"
+    ],
+    "title": "IdentifyResult",
+    "type": "object"
+   },
+   "LoginIn": {
+    "properties": {
+     "phone": {
+      "maxLength": 20,
+      "minLength": 4,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 12,
+      "minLength": 1,
+      "title": "Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone",
+     "pin"
+    ],
+    "title": "LoginIn",
+    "type": "object"
+   },
+   "MatchCandidate": {
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "similarity": {
+      "title": "Similarity",
+      "type": "number"
+     },
+     "species": {
+      "title": "Species",
+      "type": "string"
+     }
+    },
+    "required": [
+     "animal_id",
+     "name",
+     "species",
+     "similarity"
+    ],
+    "title": "MatchCandidate",
+    "type": "object"
+   },
+   "MeOut": {
+    "properties": {
+     "households": {
+      "items": {
+       "$ref": "#/components/schemas/HouseholdAccessOut"
+      },
+      "title": "Households",
+      "type": "array"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "orgs": {
+      "items": {
+       "$ref": "#/components/schemas/OrgRoleOut"
+      },
+      "title": "Orgs",
+      "type": "array"
+     },
+     "session_expires_at": {
+      "format": "date-time",
+      "title": "Session Expires At",
+      "type": "string"
+     },
+     "session_method": {
+      "title": "Session Method",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "user",
+     "session_method",
+     "session_expires_at",
+     "is_demo",
+     "households",
+     "orgs"
+    ],
+    "title": "MeOut",
+    "type": "object"
+   },
+   "OrgCreate": {
+    "properties": {
+     "kind": {
+      "default": "coop",
+      "pattern": "^(coop|msme|vet_service)$",
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 160,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "OrgCreate",
+    "type": "object"
+   },
+   "OrgMemberIn": {
+    "properties": {
+     "phone": {
+      "maxLength": 20,
+      "minLength": 4,
+      "title": "Phone",
+      "type": "string"
+     },
+     "role": {
+      "pattern": "^(admin|field_worker|vet)$",
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone",
+     "role"
+    ],
+    "title": "OrgMemberIn",
+    "type": "object"
+   },
+   "OrgMemberOut": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "name",
+     "phone",
+     "role"
+    ],
+    "title": "OrgMemberOut",
+    "type": "object"
+   },
+   "OrgOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "is_demo"
+    ],
+    "title": "OrgOut",
+    "type": "object"
+   },
+   "OrgPublicOut": {
+    "description": "What a family sees about an organisation before sharing with it.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "kind"
+    ],
+    "title": "OrgPublicOut",
+    "type": "object"
+   },
+   "OrgRoleOut": {
+    "properties": {
+     "join_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Join Code"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "org_id": {
+      "title": "Org Id",
+      "type": "string"
+     },
+     "org_name": {
+      "title": "Org Name",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "org_id",
+     "org_name",
+     "kind",
+     "role"
+    ],
+    "title": "OrgRoleOut",
+    "type": "object"
+   },
+   "QualityReport": {
+    "properties": {
+     "brightness": {
+      "title": "Brightness",
+      "type": "number"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "sharpness": {
+      "title": "Sharpness",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ok",
+     "sharpness",
+     "brightness"
+    ],
+    "title": "QualityReport",
+    "type": "object"
+   },
+   "RegisterIn": {
+    "properties": {
+     "household_name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Household Name"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "minLength": 10,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 6,
+      "minLength": 4,
+      "title": "Pin",
+      "type": "string"
+     },
+     "village": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Village"
+     }
+    },
+    "required": [
+     "name",
+     "phone",
+     "pin"
+    ],
+    "title": "RegisterIn",
+    "type": "object"
+   },
+   "ReminderChangeOut": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "due_on": {
+      "format": "date",
+      "title": "Due On",
+      "type": "string"
+     },
+     "reminder_id": {
+      "title": "Reminder Id",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reminder_id",
+     "type",
+     "action",
+     "due_on"
+    ],
+    "title": "ReminderChangeOut",
+    "type": "object"
+   },
+   "ReminderDoneIn": {
+    "properties": {
+     "done_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Done On"
+     }
+    },
+    "title": "ReminderDoneIn",
+    "type": "object"
+   },
+   "ReminderOut": {
+    "properties": {
+     "animal_id": {
+      "title": "Animal Id",
+      "type": "string"
+     },
+     "completed_by_event_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed By Event Id"
+     },
+     "completed_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed On"
+     },
+     "completion_source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completion Source"
+     },
+     "due_on": {
+      "format": "date",
+      "title": "Due On",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "source_event_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Event Id"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "animal_id",
+     "type",
+     "label",
+     "due_on",
+     "status"
+    ],
+    "title": "ReminderOut",
+    "type": "object"
+   },
+   "SessionOut": {
+    "properties": {
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "token": {
+      "title": "Token",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "token",
+     "expires_at",
+     "method",
+     "is_demo",
+     "user"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "UserOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "phone",
+     "is_demo"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "title": "PashuPehchan API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/animals": {
+   "post": {
+    "operationId": "create_animal_animals_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnimalCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimalOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Animal",
+    "tags": [
+     "animals"
+    ]
+   }
+  },
+  "/animals/{animal_id}": {
+   "get": {
+    "operationId": "get_animal_animals__animal_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animal_id",
+      "required": true,
+      "schema": {
+       "title": "Animal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnimalOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Animal",
+    "tags": [
+     "animals"
+    ]
+   }
+  },
+  "/animals/{animal_id}/cases": {
+   "get": {
+    "operationId": "list_animal_cases_animals__animal_id__cases_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animal_id",
+      "required": true,
+      "schema": {
+       "title": "Animal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CaseOut"
+         },
+         "title": "Response List Animal Cases Animals  Animal Id  Cases Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Animal Cases",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/animals/{animal_id}/enrol": {
+   "post": {
+    "description": "Enrol nose photos for an animal. Each photo is validated (type, size,\ndecodes), passes the quality gate, then becomes a stored fingerprint vector.\nLow-quality shots are rejected and reported so the family is asked for a retake.\n\nOn an animal's FIRST enrolment, if the photos look like another animal already\nin the household, the request is refused (409 possible_duplicate) unless the\nfamily confirms it really is a different animal (``confirm_new=true``).",
+    "operationId": "enrol_animals__animal_id__enrol_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animal_id",
+      "required": true,
+      "schema": {
+       "title": "Animal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_enrol_animals__animal_id__enrol_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrolResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Enrol",
+    "tags": [
+     "animals"
+    ]
+   }
+  },
+  "/animals/{animal_id}/events": {
+   "get": {
+    "operationId": "list_events_animals__animal_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "animal_id",
+      "required": true,
+      "schema": {
+       "title": "Animal Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EventOut"
+         },
+         "title": "Response List Events Animals  Animal Id  Events Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Events",
+    "tags": [
+     "events"
+    ]
+   }
+  },
+  "/auth/demo/accounts": {
+   "get": {
+    "operationId": "demo_accounts_auth_demo_accounts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DemoAccountOut"
+         },
+         "title": "Response Demo Accounts Auth Demo Accounts Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Demo Accounts",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/auth/demo/request-otp": {
+   "post": {
+    "operationId": "demo_request_otp_auth_demo_request_otp_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemoOtpRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DemoOtpOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demo Request Otp",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/auth/demo/verify": {
+   "post": {
+    "operationId": "demo_verify_auth_demo_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemoOtpVerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Demo Verify",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "operationId": "login_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "operationId": "logout_auth_logout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Logout",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/auth/register": {
+   "post": {
+    "operationId": "register_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Register",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/cases": {
+   "post": {
+    "operationId": "create_case_cases_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Case",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/extract": {
+   "post": {
+    "description": "Suggest symptom keys from free text. Nothing is stored; the farmer confirms.",
+    "operationId": "extract_cases_extract_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseExtractIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Extract Cases Extract Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Extract",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}": {
+   "get": {
+    "operationId": "get_case_cases__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Case",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/answers": {
+   "post": {
+    "operationId": "answer_cases__case_id__answers_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseAnswersIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Answer",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/cancel": {
+   "post": {
+    "operationId": "cancel_cases__case_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cancel",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/confirm-identity": {
+   "post": {
+    "operationId": "confirm_identity_cases__case_id__confirm_identity_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseIdentityIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Confirm Identity",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/outcome": {
+   "post": {
+    "operationId": "record_outcome_cases__case_id__outcome_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseOutcomeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Record Outcome",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/resume": {
+   "post": {
+    "description": "Re-run the agent from the stored state (e.g. after a recorded tool error).\nIdempotent: completed steps are not repeated.",
+    "operationId": "resume_cases__case_id__resume_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Resume",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/retry-routing": {
+   "post": {
+    "description": "Safe to call repeatedly: the case is never duplicated, attempts are bounded.",
+    "operationId": "retry_routing_cases__case_id__retry_routing_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Retry Routing",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/share": {
+   "post": {
+    "description": "The family's explicit approval (or refusal) before ANY record leaves the household.",
+    "operationId": "share_cases__case_id__share_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseShareIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Share",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/cases/{case_id}/status": {
+   "post": {
+    "operationId": "set_status_cases__case_id__status_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseStatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Status",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/consents/{consent_id}/revoke": {
+   "post": {
+    "operationId": "revoke_consent_consents__consent_id__revoke_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "consent_id",
+      "required": true,
+      "schema": {
+       "title": "Consent Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revoke Consent",
+    "tags": [
+     "consent"
+    ]
+   }
+  },
+  "/events": {
+   "post": {
+    "operationId": "create_event_events_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Event",
+    "tags": [
+     "events"
+    ]
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Health Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/households": {
+   "get": {
+    "description": "Only the households this user may open (never a global list).",
+    "operationId": "list_households_households_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HouseholdAccessOut"
+         },
+         "title": "Response List Households Households Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Households",
+    "tags": [
+     "households"
+    ]
+   },
+   "post": {
+    "description": "Create another household owned by the signed-in user.",
+    "operationId": "create_household_households_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HouseholdCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HouseholdOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Household",
+    "tags": [
+     "households"
+    ]
+   }
+  },
+  "/households/{household_id}": {
+   "get": {
+    "operationId": "get_household_households__household_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HouseholdAccessOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Household",
+    "tags": [
+     "households"
+    ]
+   }
+  },
+  "/households/{household_id}/animals": {
+   "get": {
+    "operationId": "list_animals_households__household_id__animals_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AnimalOut"
+         },
+         "title": "Response List Animals Households  Household Id  Animals Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Animals",
+    "tags": [
+     "households"
+    ]
+   }
+  },
+  "/households/{household_id}/consents": {
+   "get": {
+    "operationId": "list_consents_households__household_id__consents_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ConsentOut"
+         },
+         "title": "Response List Consents Households  Household Id  Consents Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Consents",
+    "tags": [
+     "consent"
+    ]
+   },
+   "post": {
+    "operationId": "grant_consent_households__household_id__consents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Grant Consent",
+    "tags": [
+     "consent"
+    ]
+   }
+  },
+  "/households/{household_id}/duplicate-check": {
+   "post": {
+    "description": "Before enrolling a NEW animal: does it look like one already enrolled here?\nNothing is stored.",
+    "operationId": "duplicate_check_households__household_id__duplicate_check_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_duplicate_check_households__household_id__duplicate_check_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DuplicateCheckResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Duplicate Check",
+    "tags": [
+     "identify"
+    ]
+   }
+  },
+  "/households/{household_id}/identify": {
+   "post": {
+    "operationId": "identify_animal_households__household_id__identify_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_identify_animal_households__household_id__identify_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentifyResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Identify Animal",
+    "tags": [
+     "identify"
+    ]
+   }
+  },
+  "/households/{household_id}/reminders": {
+   "get": {
+    "description": "Pure read: schedules are created when an animal is added (and backfilled by migration 0003).",
+    "operationId": "list_reminders_households__household_id__reminders_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "household_id",
+      "required": true,
+      "schema": {
+       "title": "Household Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_done",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Include Done",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReminderOut"
+         },
+         "title": "Response List Reminders Households  Household Id  Reminders Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Reminders",
+    "tags": [
+     "reminders"
+    ]
+   }
+  },
+  "/me": {
+   "get": {
+    "operationId": "me_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Me",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/orgs": {
+   "post": {
+    "operationId": "create_org_orgs_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrgCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrgOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Org",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/lookup": {
+   "get": {
+    "description": "Let a family see WHO a code belongs to before sharing anything.",
+    "operationId": "lookup_org_orgs_lookup_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "maxLength": 12,
+       "minLength": 4,
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrgPublicOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Lookup Org",
+    "tags": [
+     "consent"
+    ]
+   }
+  },
+  "/orgs/{org_id}": {
+   "get": {
+    "operationId": "get_org_orgs__org_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrgOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Org",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/assignments": {
+   "get": {
+    "operationId": "list_assignments_orgs__org_id__assignments_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AssignmentOut"
+         },
+         "title": "Response List Assignments Orgs  Org Id  Assignments Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Assignments",
+    "tags": [
+     "organisations"
+    ]
+   },
+   "post": {
+    "operationId": "create_assignment_orgs__org_id__assignments_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignmentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Assignment",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/assignments/{assignment_id}/end": {
+   "post": {
+    "operationId": "end_assignment_orgs__org_id__assignments__assignment_id__end_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "title": "Assignment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssignmentOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "End Assignment",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/cases": {
+   "get": {
+    "description": "Cases families shared with this organisation, filtered to what the caller may see.",
+    "operationId": "org_case_queue_orgs__org_id__cases_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CaseOut"
+         },
+         "title": "Response Org Case Queue Orgs  Org Id  Cases Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Org Case Queue",
+    "tags": [
+     "cases"
+    ]
+   }
+  },
+  "/orgs/{org_id}/export.csv": {
+   "get": {
+    "description": "Admin-only CSV of permitted fields. No phone numbers, ear-tag numbers, notes or images.",
+    "operationId": "export_csv_orgs__org_id__export_csv_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "pattern": "^(animals|overdue|cases)$",
+       "title": "Kind",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export Csv",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/households": {
+   "get": {
+    "operationId": "list_org_households_orgs__org_id__households_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HouseholdOut"
+         },
+         "title": "Response List Org Households Orgs  Org Id  Households Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Org Households",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/members": {
+   "get": {
+    "operationId": "list_members_orgs__org_id__members_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OrgMemberOut"
+         },
+         "title": "Response List Members Orgs  Org Id  Members Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Members",
+    "tags": [
+     "organisations"
+    ]
+   },
+   "post": {
+    "operationId": "add_member_orgs__org_id__members_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrgMemberIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrgMemberOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add Member",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/roster": {
+   "get": {
+    "description": "Consented households with their consent scope/expiry and assigned staff.",
+    "operationId": "roster_orgs__org_id__roster_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "village",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Village"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "type": "object"
+         },
+         "title": "Response Roster Orgs  Org Id  Roster Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Roster",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/summary": {
+   "get": {
+    "operationId": "org_summary_orgs__org_id__summary_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "village",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Village"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Org Summary Orgs  Org Id  Summary Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Org Summary",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/orgs/{org_id}/worklist": {
+   "get": {
+    "description": "What needs doing: overdue vaccinations, open shared cases, overdue follow-ups.",
+    "operationId": "worklist_orgs__org_id__worklist_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "org_id",
+      "required": true,
+      "schema": {
+       "title": "Org Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "village",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 120,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Village"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Worklist Orgs  Org Id  Worklist Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Worklist",
+    "tags": [
+     "organisations"
+    ]
+   }
+  },
+  "/reminder-rules": {
+   "get": {
+    "description": "The schedule the engine applies, with its review status (shown to users honestly).",
+    "operationId": "reminder_rules_reminder_rules_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Reminder Rules Reminder Rules Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Reminder Rules",
+    "tags": [
+     "reminders"
+    ]
+   }
+  },
+  "/reminders/{reminder_id}/done": {
+   "post": {
+    "description": "Manual completion (an override of the event-driven path). Audited.\nRepeating it on an already-completed reminder is a no-op (safe to retry).",
+    "operationId": "complete_reminder_reminders__reminder_id__done_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "reminder_id",
+      "required": true,
+      "schema": {
+       "title": "Reminder Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ReminderDoneIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReminderOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Complete Reminder",
+    "tags": [
+     "reminders"
+    ]
+   }
+  }
+ }
+}
