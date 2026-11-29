@@ -5,7 +5,10 @@ import { newClientId } from "../ids";
 import { useI18n } from "../i18n";
 import type { TKey } from "../i18n";
 import type { VaccineKey } from "../types";
-import { parseUtterance, speechLang, type EventType } from "../voiceParse";
+import { voiceProven } from "../voice/capability";
+import { extract, type Extraction } from "../voice/extract";
+import type { LogType } from "../voice/lexicon";
+import { defaultSpeechAdapter } from "../voice/speechAdapter";
 
 interface Props {
   animalId: string;
@@ -15,8 +18,6 @@ interface Props {
   onToast: (msg: string) => void;
 }
 
-type LogType = EventType | "deworming";
-
 const TYPES: { type: LogType; emoji: string; key: TKey }[] = [
   { type: "vaccination", emoji: "💉", key: "event.vaccination" },
   { type: "deworming", emoji: "🪱", key: "event.deworming" },
@@ -25,86 +26,77 @@ const TYPES: { type: LogType; emoji: string; key: TKey }[] = [
   { type: "note", emoji: "📝", key: "event.note" },
 ];
 
-// Mirrors the server's schedule (backend/app/reminders/engine.py); the server
-// re-checks and rejects a vaccine that does not apply to the species.
-const VACCINES_BY_SPECIES: Record<string, VaccineKey[]> = {
-  cattle: ["fmd", "hs", "bq"],
-  buffalo: ["fmd", "hs"],
-};
+// Mirrors the server's schedule; the server re-checks species applicability.
+const VACCINES_BY_SPECIES: Record<string, VaccineKey[]> = { cattle: ["fmd", "hs", "bq"], buffalo: ["fmd", "hs"] };
 
-function isoDay(deltaDays: number): string {
+function isoDaysAgo(n: number): string {
   const d = new Date();
-  d.setDate(d.getDate() + deltaDays);
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+  d.setDate(d.getDate() - n);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+/**
+ * Log an event by voice OR by tapping. Speech is only a convenience: the
+ * transcript is shown and editable, extracted fields are shown with any
+ * clarification needed, and nothing is saved until the farmer confirms on the
+ * check screen. Tap-only logging always works.
+ */
 export default function VoiceLogScreen({ animalId, animalName, species, onSaved, onToast }: Props) {
   const { t, lang } = useI18n();
   const [type, setType] = useState<LogType | null>(null);
-  // undefined = not chosen yet; null = "not sure" (saved as a general note).
-  const [vaccine, setVaccine] = useState<VaccineKey | null | undefined>(undefined);
-  const [when, setWhen] = useState<"today" | "yesterday">("today");
+  const [vaccine, setVaccine] = useState<VaccineKey | null | undefined>(undefined); // undefined = not chosen, null = not sure
+  const [date, setDate] = useState(isoDaysAgo(0));
   const [transcript, setTranscript] = useState("");
+  const [ext, setExt] = useState<Extraction | null>(null);
+  const [dateResolved, setDateResolved] = useState(true);
   const [listening, setListening] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [step, setStep] = useState<"edit" | "check">("edit");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const recRef = useRef<SpeechRecognitionLike | null>(null);
-  // One id per form: a retry after a network failure is stored only once.
   const clientIdRef = useRef(newClientId());
-
-  const SR = typeof window !== "undefined" ? window.SpeechRecognition ?? window.webkitSpeechRecognition : undefined;
-  const supported = !!SR;
+  const speech = defaultSpeechAdapter;
+  const supported = speech.isAvailable();
   const vaccineChoices = VACCINES_BY_SPECIES[species] ?? VACCINES_BY_SPECIES.cattle;
-  const ready = !!type && (type !== "vaccination" || vaccine !== undefined);
+  const ready = !!type && (type !== "vaccination" || vaccine !== undefined) && dateResolved;
 
-  useEffect(() => () => recRef.current?.abort(), []);
+  useEffect(() => () => speech.abort(), [speech]);
 
   function pickType(next: LogType) {
     setType(next);
     if (next !== "vaccination") setVaccine(undefined);
   }
 
-  function startListening() {
-    if (!SR) return;
-    setHint(null);
-    const rec = new SR();
-    recRef.current = rec;
-    rec.lang = speechLang(lang);
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    rec.continuous = false;
-    rec.onresult = (e) => {
-      const text = e.results?.[0]?.[0]?.transcript ?? "";
-      if (!text) {
-        setHint(t("voice.noSpeech"));
-        return;
-      }
-      setTranscript(text);
-      const parsed = parseUtterance(text, lang);
-      if (parsed.type) pickType(parsed.type);
-      setWhen(parsed.when);
-    };
-    rec.onerror = (ev) => {
-      const denied = ev.error === "not-allowed" || ev.error === "service-not-allowed";
-      setHint(denied ? t("voice.micDenied") : t("voice.noSpeech"));
-      setListening(false);
-    };
-    rec.onend = () => setListening(false);
-    try {
-      rec.start();
-      setListening(true);
-    } catch {
-      setHint(t("voice.micDenied"));
-      setListening(false);
+  /** Apply what was understood from the words; every field stays editable. */
+  function understand(text: string) {
+    setTranscript(text);
+    if (!text.trim()) {
+      setExt(null);
+      setDateResolved(true);
+      return;
+    }
+    const e = extract(text, lang);
+    setExt(e);
+    if (e.type) pickType(e.type);
+    if (e.vaccine && (e.type === "vaccination" || e.typeCandidates.includes("vaccination"))) setVaccine(e.vaccine);
+    if (e.date.kind === "ambiguous") setDateResolved(false);
+    else {
+      setDateResolved(true);
+      if (e.date.daysAgo !== null) setDate(isoDaysAgo(e.date.daysAgo));
     }
   }
 
-  function stopListening() {
-    recRef.current?.stop();
-    setListening(false);
+  function startListening() {
+    setHint(null);
+    setListening(true);
+    speech.start(lang, {
+      onText: understand,
+      onError: (kind) => {
+        setHint(kind === "denied" || kind === "unavailable" ? t("voice.micDenied") : t("voice.noSpeech"));
+        setListening(false);
+      },
+      onEnd: () => setListening(false),
+    });
   }
 
   async function save() {
@@ -119,8 +111,8 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
         vaccine: type === "vaccination" ? (vaccine ?? null) : null,
         note_text: note || null,
         source: note ? "voice" : "icon",
-        occurred_on: when === "today" ? isoDay(0) : isoDay(-1),
-        payload: note ? { transcript: note, lang } : null,
+        occurred_on: date,
+        payload: note ? { transcript: note, lang, extraction: "voice-extract-v1", clarifications: ext?.clarifications ?? [] } : null,
         client_id: clientIdRef.current,
       });
       onToast(t("voice.savedToast"));
@@ -133,6 +125,7 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
   }
 
   const typeLabel = TYPES.find((x) => x.type === type);
+  const dateLabel = date === isoDaysAgo(0) ? `${t("voice.today")} · ${date}` : date === isoDaysAgo(1) ? `${t("voice.yesterday")} · ${date}` : date;
 
   if (step === "check" && type) {
     return (
@@ -159,7 +152,7 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
           )}
           <div className="summary-row">
             <span className="muted">{t("voice.fieldDate")}</span>
-            <b>{when === "today" ? `${t("voice.today")} · ${isoDay(0)}` : `${t("voice.yesterday")} · ${isoDay(-1)}`}</b>
+            <b>{dateLabel}</b>
           </div>
           {transcript && (
             <div className="summary-row">
@@ -169,6 +162,7 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
           )}
         </div>
         {type === "vaccination" && vaccine === null && <div className="notice warn">{t("voice.generalNoteHint")}</div>}
+        {ext?.uncertain && <div className="notice warn">{t("voice.clar.uncertain")}</div>}
         {error && <p className="error-text">{error}</p>}
         <BigButton emoji="✅" label={saving ? t("enrol.saving") : t("voice.confirm")} disabled={saving} onClick={save} />
         <BigButton label={t("voice.edit")} variant="ghost" disabled={saving} onClick={() => setStep("edit")} />
@@ -188,6 +182,48 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
         </div>
       </div>
 
+      <div className="mic-area">
+        {supported ? (
+          <button className={`mic-btn ${listening ? "listening" : ""}`} onClick={listening ? () => speech.stop() : startListening} aria-label={t("voice.tapSpeak")}>
+            🎙️
+          </button>
+        ) : (
+          <div style={{ fontSize: 44 }}>🔇</div>
+        )}
+        <div className="muted center">{supported ? (listening ? t("voice.listening") : t("voice.tapSpeak")) : t("voice.notSupported")}</div>
+        {supported && !voiceProven(lang) && <div className="muted center small">{t("voice.untested")}</div>}
+        {hint && <div className="muted center">{hint}</div>}
+      </div>
+
+      {(transcript || supported) && (
+        <>
+          <label className="label">{t("voice.editLabel")}</label>
+          <textarea className="input" rows={2} value={transcript} maxLength={500} onChange={(e) => understand(e.target.value)} />
+        </>
+      )}
+
+      {ext && ext.clarifications.includes("type") && <div className="notice warn">{t("voice.clar.type")}</div>}
+      {ext && ext.negated.length > 0 && (
+        <div className="notice">{t("voice.clar.negated", { list: ext.negated.map((k) => t(`event.${k}` as TKey)).join(", ") })}</div>
+      )}
+      {ext?.uncertain && <div className="notice warn">{t("voice.clar.uncertain")}</div>}
+      {!dateResolved && (
+        <div className="card">
+          <p style={{ marginTop: 0 }}>{t("voice.clar.date")}</p>
+          <div className="seg">
+            <button
+              onClick={() => {
+                setDate(isoDaysAgo(1));
+                setDateResolved(true);
+              }}
+            >
+              {t("voice.clar.dateYesterday")}
+            </button>
+            <button onClick={() => setHint(t("voice.notYet"))}>{t("voice.clar.dateFuture")}</button>
+          </div>
+        </div>
+      )}
+
       <div className="section-title" style={{ marginTop: 4 }}>
         {t("voice.pickType")}
       </div>
@@ -202,11 +238,12 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
 
       {type === "vaccination" && (
         <>
-          <div className="section-title">{t("voice.whichVaccine")}</div>
+          <div className="section-title">{ext && ext.type === "vaccination" && !ext.vaccine ? t("voice.clar.vaccine") : t("voice.whichVaccine")}</div>
           <div className="chip-list">
             {vaccineChoices.map((v) => (
               <button key={v} className={`chip ${vaccine === v ? "active" : ""}`} onClick={() => setVaccine(v)}>
                 {t(`vaccine.${v}` as TKey)}
+                {ext?.vaccine === v ? ` · ${t("voice.fromWords")}` : ""}
               </button>
             ))}
             <button className={`chip ${vaccine === null ? "active" : ""}`} onClick={() => setVaccine(null)}>
@@ -216,55 +253,31 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
         </>
       )}
 
-      <div className="mic-area">
-        {supported ? (
-          <button
-            className={`mic-btn ${listening ? "listening" : ""}`}
-            onClick={listening ? stopListening : startListening}
-            aria-label={t("voice.tapSpeak")}
-          >
-            🎙️
-          </button>
-        ) : (
-          <div style={{ fontSize: 44 }}>🔇</div>
-        )}
-        <div className="muted center">
-          {supported ? (listening ? t("voice.listening") : t("voice.tapSpeak")) : t("voice.notSupported")}
-        </div>
-        {supported && !transcript && !hint && (
-          <div className="muted center" style={{ fontSize: 13 }}>
-            {t("voice.examples")}
-          </div>
-        )}
-        {hint && <div className="muted center">{hint}</div>}
-        {transcript && (
-          <div className="heard-box">
-            <b>{t("voice.heard")}:</b> “{transcript}”
-          </div>
-        )}
-      </div>
-
       <div className="section-title">{t("voice.when")}</div>
       <div className="seg">
-        <button className={when === "today" ? "active" : ""} onClick={() => setWhen("today")}>
+        <button className={date === isoDaysAgo(0) ? "active" : ""} onClick={() => { setDate(isoDaysAgo(0)); setDateResolved(true); }}>
           {t("voice.today")}
         </button>
-        <button className={when === "yesterday" ? "active" : ""} onClick={() => setWhen("yesterday")}>
+        <button className={date === isoDaysAgo(1) ? "active" : ""} onClick={() => { setDate(isoDaysAgo(1)); setDateResolved(true); }}>
           {t("voice.yesterday")}
         </button>
       </div>
+      <label className="label">{t("voice.otherDate")}</label>
+      <input
+        className="input"
+        type="date"
+        value={date}
+        max={isoDaysAgo(0)}
+        min={isoDaysAgo(365 * 3)}
+        onChange={(e) => {
+          if (e.target.value) {
+            setDate(e.target.value);
+            setDateResolved(true);
+          }
+        }}
+      />
 
       <BigButton emoji="➡️" label={t("voice.next")} disabled={!ready} onClick={() => setStep("check")} />
-      {transcript && (
-        <BigButton
-          label={t("voice.again")}
-          variant="ghost"
-          onClick={() => {
-            setTranscript("");
-            setHint(null);
-          }}
-        />
-      )}
     </div>
   );
 }
