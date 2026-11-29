@@ -46,6 +46,10 @@ def test_seeded_roles(the_app, client):
     summary = admin.get(f"/orgs/{org_id}/summary").json()
     assert summary["totals"]["households"] == 1  # Harpal has not shared
     assert summary["totals"]["overdue_vaccinations"] == 1
+    # The seeded example case went through the real agent + approval and is in the queue.
+    assert summary["totals"]["open_cases"] == 1 and summary["totals"]["open_alerts"] == 1
+    queue = admin.get(f"/orgs/{org_id}/cases").json()
+    assert queue[0]["status"] == "assigned" and queue[0]["assignee_name"] == "DEMO Veterinarian"
 
     harpal = _demo_login(the_app, client, "farmer2")
     assert [h["name"] for h in harpal.get("/me").json()["households"]] == ["DEMO Harpal's household"]

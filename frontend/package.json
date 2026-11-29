@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "api:types": "openapi-typescript openapi.json -o src/generated/api-schema.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "fake-indexeddb": "^6.0.1",
+    "openapi-typescript": "^7.4.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
     "vitest": "^3.2.4"

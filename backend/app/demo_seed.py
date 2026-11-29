@@ -158,7 +158,48 @@ def seed_demo(db: Session) -> dict:
         ]
     )
     db.commit()
+    _seed_example_case(db, farmer, animals[1], org.id)
     return {"org_join_code": org.join_code, "phones": DEMO_PHONES}
+
+
+def _seed_example_case(db: Session, farmer: User, animal: Animal, org_id: str) -> None:
+    """One example case run through the REAL agent and approval path, so the co-op
+    work list and a full case timeline are visible from the start of a demo."""
+    import json
+    import uuid as _uuid
+    from datetime import datetime, timezone
+
+    from .agent.runner import advance
+    from .auth.access import Principal
+    from .auth.sessions import create_session, revoke
+    from .cases.state import log
+    from .models import Case
+
+    _token, sess = create_session(db, farmer, method="demo_otp")  # internal-only, revoked below
+    db.flush()
+    principal = Principal(user=farmer, session=sess)
+    case = Case(
+        household_id=animal.household_id, animal_id=animal.id, created_by_user_id=farmer.id, status="reported",
+        idempotency_key=f"demo-seed-{_uuid.uuid4().hex}", identity_method="manual_select",
+        identity_confirmed_at=datetime.now(timezone.utc), reported_symptoms_csv="bloat",
+        reported_text="DEMO: seeded example — belly swollen since morning",
+        extracted_json=json.dumps({"suggested": ["bloat"], "negated": [], "method": "keyword-v1"}),
+    )
+    db.add(case)
+    db.flush()
+    log(db, case, "note", actor_kind="user", actor_user_id=farmer.id,
+        input={"symptoms": ["bloat"], "text": case.reported_text}, message="farmer reported a concern", to_status="reported")
+    db.commit()
+    advance(db, principal, case)  # red flag -> triage -> awaiting the family's sharing decision
+    if case.status == "awaiting_approval":
+        case.share_decision, case.share_org_id, case.delivery_status = "approved", org_id, "pending"
+        case.share_decided_by_user_id, case.share_decided_at = farmer.id, datetime.now(timezone.utc)
+        log(db, case, "approval", actor_kind="user", actor_user_id=farmer.id,
+            output={"decision": "approved", "org_id": org_id})
+        db.commit()
+        advance(db, principal, case)  # -> assigned to the co-op's vet (red)
+    revoke(db, sess)
+    db.commit()
 
 
 def reset_demo(db: Session) -> dict:
