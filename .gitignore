@@ -13,6 +13,11 @@ __pycache__/
 # Uploaded images / media (ephemeral, not source)
 backend/media/
 
+# Database backups contain personal data (never commit)
+backups/
+backend/backups/
+*.backup.json
+
 # Secrets / environment
 .env
 .env.*
