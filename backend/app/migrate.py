@@ -17,10 +17,11 @@ from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import Engine, inspect
+from sqlalchemy import Engine, inspect, text
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 BASELINE_REVISION = "0001_baseline"
+MIGRATION_LOCK_KEY = 72742026  # arbitrary, app-specific advisory-lock id
 
 
 def _config() -> Config:
@@ -50,6 +51,12 @@ def migrate(engine: Engine | None = None, revision: str = "head") -> str:
         engine = app_engine
     cfg = _config()
     with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            # Several instances can start at once (serverless cold starts, rolling
+            # deploys). A transaction-scoped advisory lock makes them migrate one at a
+            # time; the later ones then find nothing to do. Transaction-scoped (not
+            # session) so it also works behind a transaction-mode pooler.
+            conn.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": MIGRATION_LOCK_KEY})
         cfg.attributes["connection"] = conn
         tables = set(inspect(conn).get_table_names())
         if "alembic_version" not in tables and "households" in tables:

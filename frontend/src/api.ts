@@ -1,4 +1,5 @@
 import { clearToken, getToken } from "./auth/session";
+import { shrinkAllForUpload, shrinkForUpload } from "./imageUpload";
 import type {
   Animal,
   AppEvent,
@@ -156,22 +157,24 @@ export const api = {
 
   /** On an animal's first enrolment the server refuses look-alikes (409 possible_duplicate)
    *  unless the family confirmed it is a different animal (`confirmNew`). */
-  enrol(animalId: string, shots: Blob[], confirmNew = false): Promise<EnrolResult> {
+  // Photos are shrunk to ≤1024 px first (see imageUpload.ts): keeps every request
+  // under serverless body limits and is faster on slow networks.
+  async enrol(animalId: string, shots: Blob[], confirmNew = false): Promise<EnrolResult> {
     const form = new FormData();
-    shots.forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
+    (await shrinkAllForUpload(shots)).forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
     if (confirmNew) form.append("confirm_new", "true");
     return request(`/animals/${animalId}/enrol`, { method: "POST", body: form });
   },
 
-  duplicateCheck(householdId: string, shots: Blob[]): Promise<{ candidates: MatchCandidate[]; threshold: number }> {
+  async duplicateCheck(householdId: string, shots: Blob[]): Promise<{ candidates: MatchCandidate[]; threshold: number }> {
     const form = new FormData();
-    shots.forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
+    (await shrinkAllForUpload(shots)).forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
     return request(`/households/${householdId}/duplicate-check`, { method: "POST", body: form });
   },
 
-  identify(householdId: string, shot: Blob): Promise<IdentifyResult> {
+  async identify(householdId: string, shot: Blob): Promise<IdentifyResult> {
     const form = new FormData();
-    form.append("file", shot, "probe.jpg");
+    form.append("file", await shrinkForUpload(shot), "probe.jpg");
     return request(`/households/${householdId}/identify`, { method: "POST", body: form });
   },
 
