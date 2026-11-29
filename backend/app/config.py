@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Persist uploaded nose images to disk? Off in production (ephemeral FS);
     # the fingerprint vectors always live in the database regardless.
     store_images: bool = True
+    # Apply pending migrations at startup (single-instance deploys such as Render's
+    # free tier). With this off, startup refuses to run against an out-of-date schema
+    # and `python -m app.migrate` must be run first.
+    auto_migrate: bool = True
 
     # Identity thresholds. Tuned conservatively; fine-tune on field data later.
     match_accept_threshold: float = 0.72   # cosine similarity to call it a confident match

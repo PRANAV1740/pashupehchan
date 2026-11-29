@@ -29,7 +29,7 @@ def get_db() -> Iterator[Session]:
 
 
 def init_db() -> None:
-    # Import models so they register on Base before create_all.
-    from . import models  # noqa: F401
+    """Bring the schema to the latest migration (never ``create_all``)."""
+    from .migrate import migrate
 
-    Base.metadata.create_all(bind=engine)
+    migrate(engine)

@@ -7,14 +7,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
-from .db import init_db
+from .db import engine, init_db
 from .identity.embedder import get_embedder
+from .migrate import current_revision, head_revision, is_at_head
 from .routers import animals, coop, events, households, identify, reminders
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
+    if get_settings().auto_migrate:
+        init_db()
+    elif not is_at_head(engine):
+        raise RuntimeError(
+            f"Database schema is at {current_revision(engine)!r} but the code needs {head_revision()!r}. "
+            "Run `python -m app.migrate` before starting the server."
+        )
     yield
 
 
