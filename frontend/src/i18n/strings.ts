@@ -8,9 +8,13 @@
  *
  * NOTE: regional translations are a first pass and should get a native-speaker
  * review before the demo.
+ *
+ * Newer feature strings live in ./ext/*.ts (English + per-language extensions)
+ * and are merged here.
  */
+import { authEn, authExt } from "./ext/auth";
 
-export type Lang = "en" | "hi" | "mr" | "gu" | "pa" | "bn" | "ta" | "te" | "kn";
+export type Lang ="en" | "hi" | "mr" | "gu" | "pa" | "bn" | "ta" | "te" | "kn";
 
 export const LANGS: { code: Lang; native: string; english: string }[] = [
   { code: "en", native: "English", english: "English" },
@@ -165,6 +169,7 @@ export const en = {
   "symptom.dull": "Dull / low energy",
   "lang.choose": "Choose language",
   "lang.change": "Language",
+  ...authEn,
 } as const;
 
 export type TKey = keyof typeof en;
@@ -1395,14 +1400,21 @@ const connExt: Partial<Record<Lang, Partial<Dict>>> = {
   },
 };
 
+// Every per-language extension, merged in order (later ones win).
+const EXTENSIONS: Partial<Record<Lang, Partial<Dict>>>[] = [voiceExt, remindExt, triageExt, connExt, authExt];
+
+function build(lang: Exclude<Lang, "en">, base: Partial<Dict>): Partial<Dict> {
+  return Object.assign({}, base, ...EXTENSIONS.map((ext) => ext[lang] ?? {}));
+}
+
 export const dictionaries: Record<Lang, Partial<Dict>> = {
   en,
-  hi: { ...hi, ...voiceExt.hi, ...remindExt.hi, ...triageExt.hi, ...connExt.hi },
-  mr: { ...mr, ...voiceExt.mr, ...remindExt.mr, ...triageExt.mr, ...connExt.mr },
-  gu: { ...gu, ...voiceExt.gu, ...remindExt.gu, ...triageExt.gu, ...connExt.gu },
-  pa: { ...pa, ...voiceExt.pa, ...remindExt.pa, ...triageExt.pa, ...connExt.pa },
-  bn: { ...bn, ...voiceExt.bn, ...remindExt.bn, ...triageExt.bn, ...connExt.bn },
-  ta: { ...ta, ...voiceExt.ta, ...remindExt.ta, ...triageExt.ta, ...connExt.ta },
-  te: { ...te, ...voiceExt.te, ...remindExt.te, ...triageExt.te, ...connExt.te },
-  kn: { ...kn, ...voiceExt.kn, ...remindExt.kn, ...triageExt.kn, ...connExt.kn },
+  hi: build("hi", hi),
+  mr: build("mr", mr),
+  gu: build("gu", gu),
+  pa: build("pa", pa),
+  bn: build("bn", bn),
+  ta: build("ta", ta),
+  te: build("te", te),
+  kn: build("kn", kn),
 };

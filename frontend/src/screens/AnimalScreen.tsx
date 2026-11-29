@@ -10,8 +10,9 @@ interface Props {
   animal: Animal | null;
   animalId: string;
   reminders: Reminder[];
+  canLog: boolean;
   onVoiceLog: () => void;
-  onReminderDone: (id: string) => void;
+  onReminderDone?: (id: string) => void;
   onReportProblem: () => void;
 }
 
@@ -23,7 +24,7 @@ const EVENT_EMOJI: Record<string, string> = {
   note: "📝",
 };
 
-export default function AnimalScreen({ animal, animalId, reminders, onVoiceLog, onReminderDone, onReportProblem }: Props) {
+export default function AnimalScreen({ animal, animalId, reminders, canLog, onVoiceLog, onReminderDone, onReportProblem }: Props) {
   const t = useT();
   const [events, setEvents] = useState<AppEvent[] | null>(null);
   const mine = reminders.filter((r) => r.animal_id === animalId);
@@ -49,7 +50,7 @@ export default function AnimalScreen({ animal, animalId, reminders, onVoiceLog, 
         </div>
       </div>
 
-      <BigButton emoji="🎙️" label={t("animal.voiceLog")} onClick={onVoiceLog} />
+      {canLog && <BigButton emoji="🎙️" label={t("animal.voiceLog")} onClick={onVoiceLog} />}
       <BigButton emoji="🚑" label={t("animal.reportProblem")} variant="secondary" onClick={onReportProblem} />
 
       {mine.length > 0 && (

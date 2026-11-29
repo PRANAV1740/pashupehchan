@@ -1,15 +1,20 @@
-"""Test helpers: synthetic, clearly-not-real "nose" images.
+"""Test helpers: users/sessions, and synthetic, clearly-not-real "nose" images.
 
-Per-animal low-frequency structure + fine grain, so the quality gate passes, shots
-of one synthetic animal embed close together and different ones apart. These test
-the *pipeline* only; they say nothing about accuracy on real animals.
+Synthetic images (per-animal low-frequency structure + fine grain) let the quality
+gate pass and make shots of one synthetic animal embed close together. They test
+the *pipeline* only and say nothing about accuracy on real animals.
 """
 from __future__ import annotations
 
 import io
+import itertools
+from dataclasses import dataclass, field
 
 import numpy as np
+from fastapi.testclient import TestClient
 from PIL import Image
+
+_phone_counter = itertools.count(1)
 
 
 def make_nose(seed: int, jitter: int = 0) -> bytes:
@@ -40,16 +45,64 @@ def shots(seed: int, n: int = 5) -> list[tuple[str, tuple[str, bytes, str]]]:
     return [("files", (f"s{i}.jpg", make_nose(seed, i + 1), "image/jpeg")) for i in range(n)]
 
 
-def seed_household_with_animals(client, animals: dict[str, int] | None = None) -> dict:
-    """Create one household with enrolled animals plus an event; returns ids."""
+def new_phone() -> str:
+    return f"98{next(_phone_counter):08d}"
+
+
+@dataclass
+class Actor:
+    """A signed-in user with their own HTTP client."""
+
+    client: TestClient
+    user: dict
+    token: str
+    household_id: str | None = None
+    extra: dict = field(default_factory=dict)
+
+    def get(self, *a, **k):
+        return self.client.get(*a, **k)
+
+    def post(self, *a, **k):
+        return self.client.post(*a, **k)
+
+
+def authed(app, token: str) -> TestClient:
+    return TestClient(app, headers={"Authorization": f"Bearer {token}"})
+
+
+def register(app, anon: TestClient, name: str = "Ramesh", pin: str = "4826", village: str | None = "Testpur") -> Actor:
+    phone = new_phone()
+    r = anon.post("/auth/register", json={"name": name, "phone": phone, "pin": pin, "village": village})
+    assert r.status_code == 201, r.text
+    body = r.json()
+    actor = Actor(client=authed(app, body["token"]), user=body["user"], token=body["token"])
+    me = actor.get("/me").json()
+    actor.household_id = next(h["id"] for h in me["households"] if h["role"] == "owner")
+    actor.extra["phone"] = phone
+    actor.extra["pin"] = pin
+    return actor
+
+
+def seed_household_with_animals(actor: Actor, animals: dict[str, int] | None = None) -> dict[str, str]:
+    """Enrol synthetic animals into the actor's household plus one event; returns name -> id."""
     animals = animals or {"Radha": 7, "Shyama": 23}
-    hh = client.post("/households", json={"name": "Test Ghar", "village": "Testpur"}).json()
     ids: dict[str, str] = {}
     for name, seed in animals.items():
-        a = client.post("/animals", json={"household_id": hh["id"], "name": name, "species": "cattle"}).json()
-        ids[name] = a["id"]
-        res = client.post(f"/animals/{a['id']}/enrol", files=shots(seed)).json()
+        r = actor.post("/animals", json={"household_id": actor.household_id, "name": name, "species": "cattle"})
+        assert r.status_code == 200, r.text
+        ids[name] = r.json()["id"]
+        res = actor.post(f"/animals/{ids[name]}/enrol", files=shots(seed)).json()
         assert res["accepted_shots"] == 5, res
     first = next(iter(ids.values()))
-    client.post("/events", json={"animal_id": first, "type": "illness", "note_text": "test"})
-    return {"household": hh, "animals": ids}
+    actor.post("/events", json={"animal_id": first, "type": "illness", "note_text": "test"})
+    return ids
+
+
+def make_demo_user(db, name: str, phone: str):
+    """Create a demo (judge) account directly; demo accounts have no PIN."""
+    from app.models import User
+
+    u = User(phone=phone, name=name, pin_hash=None, is_demo=True)
+    db.add(u)
+    db.commit()
+    return u

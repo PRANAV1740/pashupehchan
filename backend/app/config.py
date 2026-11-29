@@ -40,6 +40,15 @@ class Settings(BaseSettings):
     # and `python -m app.migrate` must be run first.
     auto_migrate: bool = True
 
+    # Authentication (WS1).
+    session_days: int = 30            # real sign-in sessions
+    demo_session_hours: int = 12      # judge-demo sessions
+    pin_max_attempts: int = 5         # failed PINs before a temporary lock
+    pin_lockout_minutes: int = 15
+    # The simulated-OTP "judge demo" sign-in. It only ever reaches seeded demo
+    # accounts and demo data; set false to switch it off entirely.
+    demo_login_enabled: bool = True
+
     # Identity thresholds. Tuned conservatively; fine-tune on field data later.
     match_accept_threshold: float = 0.72   # cosine similarity to call it a confident match
     match_review_threshold: float = 0.55   # below accept but above this -> send to a human

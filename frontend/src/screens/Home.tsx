@@ -8,6 +8,7 @@ interface Props {
   animals: Animal[];
   reminders: Reminder[];
   embedder: string;
+  canEnrol: boolean;
   onIdentify: () => void;
   onEnrol: () => void;
   onOpenAnimal: (id: string) => void;
@@ -17,7 +18,7 @@ interface Props {
 
 const SPECIES_EMOJI: Record<string, string> = { cattle: "🐄", buffalo: "🐃" };
 
-export default function Home({ household, animals, reminders, embedder, onIdentify, onEnrol, onOpenAnimal, onOpenReminders, onOpenTriage }: Props) {
+export default function Home({ household, animals, reminders, embedder, canEnrol, onIdentify, onEnrol, onOpenAnimal, onOpenReminders, onOpenTriage }: Props) {
   const t = useT();
   const dueCount = reminderDueCount(reminders);
   return (
@@ -29,7 +30,7 @@ export default function Home({ household, animals, reminders, embedder, onIdenti
         </button>
       )}
       <BigButton emoji="🔍" label={t("home.identify")} hint={t("home.identifyHint")} onClick={onIdentify} />
-      <BigButton emoji="➕" label={t("home.enrol")} hint={t("home.enrolHint")} variant="secondary" onClick={onEnrol} />
+      {canEnrol && <BigButton emoji="➕" label={t("home.enrol")} hint={t("home.enrolHint")} variant="secondary" onClick={onEnrol} />}
       {animals.length > 0 && (
         <BigButton emoji="🚑" label={t("home.help")} hint={t("home.helpHint")} variant="secondary" onClick={onOpenTriage} />
       )}

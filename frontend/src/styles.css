@@ -227,3 +227,28 @@ a.bigbtn { text-decoration: none; }
     --bg: #1a1713; --surface: #241f1a; --ink: #f0e9dd; --muted: #a79d8c; --line: #3a332b;
   }
 }
+
+/* ---- WS1: sign-in, demo labelling, access states ---- */
+.demo-strip {
+  background: #5b2d8e; color: #fff; font-size: 13px; font-weight: 700; text-align: center;
+  padding: 6px 10px; letter-spacing: 0.2px; position: sticky; top: 0; z-index: 6;
+}
+.notice {
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--primary);
+  border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px;
+}
+.notice.warn { border-left-color: var(--amber); }
+.notice.demo { border-left-color: #5b2d8e; }
+.error-text { color: var(--red); font-weight: 600; font-size: 14px; margin: 10px 0 0; }
+.seg.tabs button { min-height: 48px; font-size: 15px; }
+.list-btn { width: 100%; border: none; background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
+.list-btn.selected { background: rgba(91, 45, 142, 0.08); }
+.otp-box {
+  font-size: 34px; font-weight: 800; letter-spacing: 8px; text-align: center; margin: 8px 0 12px;
+  padding: 10px; border: 2px dashed #5b2d8e; border-radius: 14px; color: #5b2d8e; background: rgba(91, 45, 142, 0.06);
+}
+.avatar-btn { border: 1px solid var(--line); cursor: pointer; }
+.badge.demo-badge { background: #5b2d8e; color: #fff; }
+.check-row { display: flex; align-items: center; gap: 10px; font-size: 16px; padding: 8px 0; }
+.check-row input { width: 22px; height: 22px; }
+.done-btn.danger { border-color: var(--red); color: var(--red); }

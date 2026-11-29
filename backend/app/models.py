@@ -10,7 +10,7 @@ import json
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Date, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -30,11 +30,16 @@ class Household(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     name: Mapped[str] = mapped_column(String(120))
     village: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    # Short code the family shares to give a co-op read access. The family owns the record.
+    # Legacy household reference code (shown in the app footer). Access is NOT
+    # granted by knowing it: co-ops get access only through a Consent record.
     share_code: Mapped[str] = mapped_column(String(12), default=lambda: _uuid()[:8].upper(), index=True)
+    # Seeded demonstration data for judges. Demo sessions can only reach demo
+    # records and real sessions can never reach them (see app/auth/access.py).
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     animals: Mapped[list["Animal"]] = relationship(back_populates="household", cascade="all, delete-orphan")
+    members: Mapped[list["HouseholdMember"]] = relationship(back_populates="household", cascade="all, delete-orphan")
 
 
 class Animal(Base):
@@ -116,3 +121,151 @@ class Reminder(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     animal: Mapped[Animal] = relationship(back_populates="reminders")
+
+
+# --------------------------------------------------------------------------- #
+# Identity, membership, organisations, consent and audit (WS1)
+# --------------------------------------------------------------------------- #
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    phone: Mapped[str] = mapped_column(String(20), unique=True, index=True)  # E.164-style, e.g. +919812345678
+    name: Mapped[str] = mapped_column(String(120))
+    # pbkdf2_sha256$iterations$salt$hash. Demo accounts sign in by simulated OTP and have no PIN.
+    pin_hash: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AuthSession(Base):
+    """A signed-in device. Only a SHA-256 hash of the bearer token is stored."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    method: Mapped[str] = mapped_column(String(20))  # pin | demo_otp
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user: Mapped[User] = relationship()
+
+
+class DemoOtp(Base):
+    """Simulated one-time code for the judge demo. No SMS is ever sent."""
+
+    __tablename__ = "demo_otps"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HouseholdMember(Base):
+    __tablename__ = "household_members"
+    __table_args__ = (UniqueConstraint("household_id", "user_id", name="uq_household_member"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    role: Mapped[str] = mapped_column(String(20))  # owner | member
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    household: Mapped[Household] = relationship(back_populates="members")
+    user: Mapped[User] = relationship()
+
+
+class Organisation(Base):
+    """A co-operative, livestock-service MSME or vet service."""
+
+    __tablename__ = "organisations"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(160))
+    kind: Mapped[str] = mapped_column(String(20), default="coop")  # coop | msme | vet_service
+    # Code a family enters to share records with this organisation (consent flow).
+    join_code: Mapped[str] = mapped_column(String(12), unique=True, index=True, default=lambda: _uuid()[:8].upper())
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class OrgMember(Base):
+    __tablename__ = "org_members"
+    __table_args__ = (UniqueConstraint("org_id", "user_id", name="uq_org_member"),)
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organisations.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    role: Mapped[str] = mapped_column(String(20))  # admin | field_worker | vet
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    org: Mapped[Organisation] = relationship()
+    user: Mapped[User] = relationship()
+
+
+class Assignment(Base):
+    """An org staff member (field worker / vet) assigned to a consented household."""
+
+    __tablename__ = "assignments"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organisations.id"), index=True)
+    household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    assigned_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Consent(Base):
+    """A household's permission for one organisation to access its records."""
+
+    __tablename__ = "consents"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
+    org_id: Mapped[str] = mapped_column(ForeignKey("organisations.id"), index=True)
+    scopes_csv: Mapped[str] = mapped_column(String(120))  # e.g. "animals,events,reminders,cases"
+    granted_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+    org: Mapped[Organisation] = relationship()
+    household: Mapped[Household] = relationship()
+
+    @property
+    def scopes(self) -> list[str]:
+        return [s for s in self.scopes_csv.split(",") if s]
+
+
+class AuditLog(Base):
+    """Append-only record of sensitive reads, writes, sharing, exports and admin actions."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    actor_kind: Mapped[str] = mapped_column(String(20), default="user")  # user | system | agent
+    action: Mapped[str] = mapped_column(String(60), index=True)
+    resource_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    resource_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    household_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    org_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    detail_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
