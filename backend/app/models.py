@@ -70,7 +70,10 @@ class NosePrint(Base):
     embedding_json: Mapped[str] = mapped_column(Text)  # JSON list[float], L2-normalized
     image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     quality_score: Mapped[float] = mapped_column(Float, default=0.0)
+    # Name+version of the model that produced the vector (e.g. "classical-grad-v1").
+    # Vectors are only ever compared with vectors from the same embedder AND dimension.
     embedder: Mapped[str] = mapped_column(String(40), default="unknown")
+    embedding_dim: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     animal: Mapped[Animal] = relationship(back_populates="noseprints")
@@ -82,6 +85,7 @@ class NosePrint(Base):
     @embedding.setter
     def embedding(self, vector: list[float]) -> None:
         self.embedding_json = json.dumps([round(float(x), 6) for x in vector])
+        self.embedding_dim = len(vector)
 
 
 class Event(Base):

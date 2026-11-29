@@ -281,3 +281,6 @@ a.bigbtn { text-decoration: none; }
 .tl-agent .tl-badge { color: var(--primary); }
 .tl-system .tl-badge { color: #5b2d8e; }
 textarea.input { font-family: inherit; resize: vertical; }
+
+/* ---- WS3: enrolment guidance ---- */
+.tips { margin: 6px 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.5; }

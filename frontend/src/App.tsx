@@ -24,7 +24,7 @@ type Screen =
   | { name: "animal"; animalId: string }
   | { name: "voice"; animalId: string }
   | { name: "reminders" }
-  | { name: "caseNew"; animalId?: string }
+  | { name: "caseNew"; animalId?: string; identity?: { method: "nose_match" | "nose_review"; similarity: number; confirmed: boolean } }
   | { name: "case"; caseId: string; animalId?: string }
   | { name: "consent" };
 
@@ -332,10 +332,22 @@ export default function App() {
                   showToast(t("enrol.savedToast"));
                   go({ name: "home" });
                 }}
+                onOpenAnimal={async (id) => {
+                  await refreshAnimals();
+                  go({ name: "animal", animalId: id });
+                }}
                 onToast={showToast}
               />
             ) : screen.name === "identify" ? (
-              <IdentifyScreen household={household} onOpenAnimal={(id) => go({ name: "animal", animalId: id })} />
+              <IdentifyScreen
+                household={household}
+                canEnrol={canEnrol}
+                onOpenAnimal={(id) => go({ name: "animal", animalId: id })}
+                onEnrolNew={() => go({ name: "enrol" })}
+                onReport={(c) =>
+                  go({ name: "caseNew", animalId: c.animalId, identity: { method: c.method, similarity: c.similarity, confirmed: true } })
+                }
+              />
             ) : screen.name === "voice" ? (
               <VoiceLogScreen
                 animalId={screen.animalId}
@@ -353,6 +365,7 @@ export default function App() {
               <CaseReportScreen
                 animals={animals}
                 animalId={screen.animalId}
+                identity={screen.identity}
                 isDemo={!!me?.is_demo}
                 onCreated={(c) => go({ name: "case", caseId: c.id, animalId: c.animal_id })}
               />

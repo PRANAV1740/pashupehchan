@@ -122,6 +122,10 @@ export interface IdentifyResult {
   best: MatchCandidate | null;
   candidates: MatchCandidate[];
   message: string;
+  embedder: string | null;
+  gallery_prints: number;
+  incompatible_prints: number;
+  thresholds: string;
 }
 
 export type VaccineKey = "fmd" | "hs" | "bq";
