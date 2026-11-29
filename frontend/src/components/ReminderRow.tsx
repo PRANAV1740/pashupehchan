@@ -27,7 +27,7 @@ export function reminderDueCount(reminders: Reminder[], withinDays = 14): number
 interface Props {
   reminder: Reminder;
   animalName?: string;
-  onDone: (id: string) => void;
+  onDone?: (id: string) => void; // absent = view only
   busy?: boolean;
 }
 
@@ -51,9 +51,11 @@ export default function ReminderRow({ reminder, animalName, onDone, busy }: Prop
           {status} · {reminder.due_on}
         </div>
       </div>
-      <button className="done-btn" disabled={busy} onClick={() => onDone(reminder.id)}>
-        {t("reminders.done")}
-      </button>
+      {onDone && (
+        <button className="done-btn" disabled={busy} onClick={() => onDone(reminder.id)}>
+          {t("reminders.done")}
+        </button>
+      )}
     </div>
   );
 }

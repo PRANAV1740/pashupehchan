@@ -10,12 +10,12 @@ from app.db import engine
 from helpers import seed_household_with_animals
 
 
-def _populate(client) -> None:
-    seed_household_with_animals(client)
+def _populate(farmer) -> None:
+    seed_household_with_animals(farmer)
 
 
-def test_backup_restore_roundtrip(client, tmp_root):
-    _populate(client)
+def test_backup_restore_roundtrip(farmer, tmp_root):
+    _populate(farmer)
     backup = export_db(engine)
     assert backup["tables"]["households"]["count"] >= 1
     assert backup["tables"]["noseprints"]["count"] >= 5
@@ -34,8 +34,8 @@ def test_backup_restore_roundtrip(client, tmp_root):
     assert report["orphans"] == [] and report["mismatches"] == []
 
 
-def test_restore_refuses_non_empty_target(client, tmp_root):
-    _populate(client)
+def test_restore_refuses_non_empty_target(farmer, tmp_root):
+    _populate(farmer)
     backup = export_db(engine)
     target = engine_for(f"sqlite:///{(tmp_root / 'nonempty.db').as_posix()}")
     restore_db(target, backup)
@@ -43,8 +43,8 @@ def test_restore_refuses_non_empty_target(client, tmp_root):
         restore_db(target, backup)
 
 
-def test_verify_detects_tampering(client, tmp_root):
-    _populate(client)
+def test_verify_detects_tampering(farmer, tmp_root):
+    _populate(farmer)
     backup = export_db(engine)
     target = engine_for(f"sqlite:///{(tmp_root / 'tamper.db').as_posix()}")
     restore_db(target, backup)

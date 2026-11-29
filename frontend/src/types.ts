@@ -3,7 +3,84 @@ export interface Household {
   name: string;
   village: string | null;
   share_code: string;
+  is_demo: boolean;
   created_at: string;
+}
+
+export type Scope = "animals" | "events" | "reminders" | "cases";
+
+/** A household plus how the signed-in user reaches it. */
+export interface HouseholdAccess extends Household {
+  access_via: "member" | "org";
+  role: "owner" | "member" | "admin" | "field_worker" | "vet";
+  org_id: string | null;
+  org_name: string | null;
+  scopes: Scope[];
+  write_scopes: Scope[];
+}
+
+export interface User {
+  id: string;
+  name: string;
+  phone: string;
+  is_demo: boolean;
+}
+
+export interface SessionInfo {
+  token: string;
+  expires_at: string;
+  method: "pin" | "demo_otp";
+  is_demo: boolean;
+  user: User;
+}
+
+export interface OrgRole {
+  org_id: string;
+  org_name: string;
+  kind: string;
+  role: "admin" | "field_worker" | "vet";
+  join_code: string | null;
+}
+
+export interface Me {
+  user: User;
+  session_method: "pin" | "demo_otp";
+  session_expires_at: string;
+  is_demo: boolean;
+  households: HouseholdAccess[];
+  orgs: OrgRole[];
+}
+
+export interface DemoAccount {
+  phone: string;
+  name: string;
+  description: string;
+}
+
+export interface DemoOtp {
+  simulated: true;
+  otp: string;
+  expires_in_seconds: number;
+  notice: string;
+}
+
+export interface OrgPublic {
+  id: string;
+  name: string;
+  kind: string;
+}
+
+export interface Consent {
+  id: string;
+  household_id: string;
+  org_id: string;
+  org_name: string;
+  scopes: Scope[];
+  granted_by_user_id: string;
+  granted_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  status: "active" | "expired" | "revoked";
 }
 
 export interface Animal {

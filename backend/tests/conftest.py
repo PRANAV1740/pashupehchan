@@ -46,5 +46,28 @@ def _clean_db():
 
 @pytest.fixture
 def client():
+    """Anonymous client (no Authorization header)."""
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def farmer(client):
+    from helpers import register
+
+    return register(app, client, name="Farmer A")
+
+
+@pytest.fixture
+def make_farmer(client):
+    from helpers import register
+
+    def _make(name: str = "Farmer", **kw):
+        return register(app, client, name=name, **kw)
+
+    return _make
+
+
+@pytest.fixture
+def the_app():
+    return app

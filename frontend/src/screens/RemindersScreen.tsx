@@ -5,7 +5,7 @@ import { useT } from "../i18n";
 interface Props {
   reminders: Reminder[];
   animals: Animal[];
-  onDone: (id: string) => void;
+  onDone?: (id: string) => void; // absent = view only
 }
 
 export default function RemindersScreen({ reminders, animals, onDone }: Props) {
