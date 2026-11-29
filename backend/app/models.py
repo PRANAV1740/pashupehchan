@@ -91,11 +91,16 @@ class Event(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     animal_id: Mapped[str] = mapped_column(ForeignKey("animals.id"), index=True)
-    type: Mapped[str] = mapped_column(String(30))  # vaccination | illness | breeding | note | triage
+    # vaccination | deworming | illness | breeding | note | triage. A vaccination's
+    # vaccine (fmd|hs|bq) lives in payload["vaccine"]; absent = generic vaccination.
+    type: Mapped[str] = mapped_column(String(30))
     note_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     payload_json: Mapped[str | None] = mapped_column(Text, nullable=True)  # structured extras
-    source: Mapped[str] = mapped_column(String(20), default="manual")  # voice | icon | manual
+    source: Mapped[str] = mapped_column(String(20), default="manual")  # voice | icon | manual | ...
     occurred_on: Mapped[date] = mapped_column(Date, default=lambda: date.today())
+    # Client-generated id: retries / offline re-sync of the same event are idempotent.
+    client_id: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    created_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     animal: Mapped[Animal] = relationship(back_populates="events")
@@ -119,6 +124,13 @@ class Reminder(Base):
     due_on: Mapped[date] = mapped_column(Date, index=True)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | done | missed
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    # Traceability (WS2): which event created this reminder, and how it was completed.
+    source_event_id: Mapped[str | None] = mapped_column(ForeignKey("events.id"), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    completed_by_event_id: Mapped[str | None] = mapped_column(ForeignKey("events.id"), nullable=True)
+    completed_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    completion_source: Mapped[str | None] = mapped_column(String(20), nullable=True)  # event | manual
 
     animal: Mapped[Animal] = relationship(back_populates="reminders")
 

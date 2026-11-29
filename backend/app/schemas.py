@@ -1,9 +1,10 @@
 """Pydantic request/response schemas."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class HouseholdCreate(BaseModel):
@@ -221,13 +222,47 @@ class IdentifyResult(BaseModel):
     message: str
 
 
+EventType = Literal["vaccination", "deworming", "illness", "breeding", "note", "triage"]
+VaccineKey = Literal["fmd", "hs", "bq"]
+EventSource = Literal["manual", "voice", "icon", "triage", "offline", "case"]
+
+
 class EventCreate(BaseModel):
+    """A health-record event. Unknown types or vaccine keys are rejected (422)."""
+
+    model_config = ConfigDict(extra="forbid")
+
     animal_id: str
-    type: str
-    note_text: str | None = None
-    source: str = "manual"
+    type: EventType
+    # Only for type=vaccination. None = the farmer was unsure which vaccine: the event
+    # is saved as a general record and does NOT complete any vaccine reminder.
+    vaccine: VaccineKey | None = None
+    note_text: str | None = Field(default=None, max_length=2000)
+    source: EventSource = "manual"
     occurred_on: date | None = None
     payload: dict | None = None
+    # Client-generated unique id (UUID) making retries / offline re-sync idempotent.
+    client_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+    @model_validator(mode="after")
+    def _check(self) -> "EventCreate":
+        if self.vaccine is not None and self.type != "vaccination":
+            raise ValueError("vaccine is only allowed for vaccination events")
+        if self.payload and "vaccine" in self.payload:
+            raise ValueError("send the vaccine as the top-level 'vaccine' field")
+        if self.occurred_on is not None:
+            if self.occurred_on > date.today():
+                raise ValueError("occurred_on cannot be in the future")
+            if self.occurred_on < date.today() - timedelta(days=366 * 3):
+                raise ValueError("occurred_on is more than 3 years ago")
+        return self
+
+
+class ReminderChangeOut(BaseModel):
+    reminder_id: str
+    type: str
+    action: str  # completed | created
+    due_on: date
 
 
 class EventOut(BaseModel):
@@ -235,10 +270,13 @@ class EventOut(BaseModel):
     id: str
     animal_id: str
     type: str
+    vaccine: str | None = None
     note_text: str | None
     source: str
     occurred_on: date
+    client_id: str | None = None
     created_at: datetime
+    reminder_changes: list[ReminderChangeOut] = Field(default_factory=list)
 
 
 class ReminderOut(BaseModel):
@@ -249,3 +287,17 @@ class ReminderOut(BaseModel):
     label: str
     due_on: date
     status: str
+    completed_on: date | None = None
+    completed_by_event_id: str | None = None
+    completion_source: str | None = None
+    source_event_id: str | None = None
+
+
+class ReminderDoneIn(BaseModel):
+    done_on: date | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> "ReminderDoneIn":
+        if self.done_on is not None and self.done_on > date.today():
+            raise ValueError("done_on cannot be in the future")
+        return self

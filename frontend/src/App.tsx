@@ -128,7 +128,12 @@ export default function App() {
 
   const onReminderDone = useCallback(
     async (id: string) => {
-      await api.markReminderDone(id);
+      try {
+        await api.markReminderDone(id);
+      } catch (e) {
+        showToast(t("reminders.failed", { msg: e instanceof ApiError ? e.code : String(e) }));
+        return;
+      }
       await refreshReminders();
       showToast(t("reminders.markedDone"));
     },

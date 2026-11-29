@@ -16,7 +16,7 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from .models import Animal, Event, Household, Reminder
-from .reminders.engine import VACCINE_KEYS
+from .reminders.engine import SCHEDULE_KEYS
 
 ALERT_WINDOW_DAYS = 7
 
@@ -43,7 +43,7 @@ def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | N
         if rem_animals
         else []
     )
-    overdue = [r for r in pending if r.type in VACCINE_KEYS and r.due_on < today]
+    overdue = [r for r in pending if r.type in SCHEDULE_KEYS and r.due_on < today]
     overdue_by_animal: dict[str, list[Reminder]] = defaultdict(list)
     for r in overdue:
         overdue_by_animal[r.animal_id].append(r)

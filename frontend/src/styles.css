@@ -252,3 +252,14 @@ a.bigbtn { text-decoration: none; }
 .check-row { display: flex; align-items: center; gap: 10px; font-size: 16px; padding: 8px 0; }
 .check-row input { width: 22px; height: 22px; }
 .done-btn.danger { border-color: var(--red); color: var(--red); }
+
+/* ---- WS2: vaccine choice, check-before-save, passbook traceability ---- */
+.chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px;
+  padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 44px;
+}
+.chip.active { border-color: var(--primary); background: rgba(31, 122, 77, 0.14); color: var(--primary); }
+.summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.summary-row:last-child { border-bottom: none; }
+.meta.trace { color: var(--primary); font-weight: 600; }

@@ -14,6 +14,7 @@ import type {
   Reminder,
   Scope,
   SessionInfo,
+  VaccineKey,
 } from "./types";
 
 // Production: set VITE_API_URL to the deployed backend. Falls back to localhost for dev.
@@ -156,13 +157,16 @@ export const api = {
     return request(`/animals/${animalId}/events`);
   },
 
+  /** `client_id` makes retries idempotent: the server stores the event once. */
   createEvent(input: {
     animal_id: string;
     type: string;
+    vaccine?: VaccineKey | null;
     note_text?: string | null;
     source?: string;
     occurred_on?: string | null;
     payload?: Record<string, unknown> | null;
+    client_id?: string;
   }): Promise<AppEvent> {
     return request("/events", json(input));
   },
@@ -172,7 +176,7 @@ export const api = {
     return request(`/households/${householdId}/reminders`);
   },
 
-  markReminderDone(reminderId: string): Promise<Reminder> {
-    return request(`/reminders/${reminderId}/done`, { method: "POST" });
+  markReminderDone(reminderId: string, doneOn?: string): Promise<Reminder> {
+    return request(`/reminders/${reminderId}/done`, json(doneOn ? { done_on: doneOn } : {}));
   },
 };
