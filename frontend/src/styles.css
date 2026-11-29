@@ -285,3 +285,13 @@ textarea.input { font-family: inherit; resize: vertical; }
 /* ---- WS3: enrolment guidance ---- */
 .tips { margin: 6px 0 10px; padding-left: 20px; font-size: 14px; line-height: 1.5; }
 .small { font-size: 12px; }
+
+/* ---- WS6: offline + sync + update ---- */
+.sync-card { padding: 12px 14px; }
+.sync-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.sync-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.sync-badge { font-size: 18px; }
+.meta.sync-failed { color: var(--red); font-weight: 600; }
+.meta.sync-synced { color: var(--primary); }
+.update-strip { background: var(--primary); color: #fff; padding: 8px 12px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.update-strip .done-btn { color: #fff; border-color: #fff; min-height: 36px; padding: 6px 12px; }

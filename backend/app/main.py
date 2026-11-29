@@ -31,6 +31,7 @@ app.add_middleware(
     allow_origins=get_settings().cors_origin_list,  # set PASHU_CORS_ORIGINS to the frontend URL in prod
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Idempotent-Replay"],  # lets the PWA see that a retry was de-duplicated
 )
 
 # NOTE: nose images are never served publicly (the old unauthenticated /media
