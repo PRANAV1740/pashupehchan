@@ -6,6 +6,7 @@ import type {
   DemoAccount,
   DemoOtp,
   EnrolResult,
+  HealthCase,
   Household,
   HouseholdAccess,
   IdentifyResult,
@@ -178,5 +179,55 @@ export const api = {
 
   markReminderDone(reminderId: string, doneOn?: string): Promise<Reminder> {
     return request(`/reminders/${reminderId}/done`, json(doneOn ? { done_on: doneOn } : {}));
+  },
+
+  // ------------------------------------------------------------ cases
+  suggestSymptoms(text: string): Promise<{ suggested: string[]; negated: string[] }> {
+    return request("/cases/extract", json({ text }));
+  },
+  createCase(input: {
+    animal_id: string;
+    idempotency_key: string;
+    identity_method: "nose_match" | "nose_review" | "manual_select";
+    identity_similarity?: number | null;
+    identity_confirmed?: boolean;
+    symptoms: string[];
+    text?: string | null;
+    simulate_routing_failure?: boolean;
+  }): Promise<HealthCase> {
+    return request("/cases", json(input));
+  },
+  getCase(id: string): Promise<HealthCase> {
+    return request(`/cases/${id}`);
+  },
+  animalCases(animalId: string): Promise<HealthCase[]> {
+    return request(`/animals/${animalId}/cases`);
+  },
+  confirmIdentity(id: string, confirmed: boolean, version: number): Promise<HealthCase> {
+    return request(`/cases/${id}/confirm-identity`, json({ confirmed, expected_version: version }));
+  },
+  answerCase(id: string, answers: Record<string, string>, version: number): Promise<HealthCase> {
+    return request(`/cases/${id}/answers`, json({ answers, expected_version: version }));
+  },
+  shareCase(id: string, approve: boolean, orgId: string | null, version: number): Promise<HealthCase> {
+    return request(`/cases/${id}/share`, json({ approve, org_id: orgId, expected_version: version }));
+  },
+  retryRouting(id: string): Promise<HealthCase> {
+    return request(`/cases/${id}/retry-routing`, { method: "POST" });
+  },
+  resumeCase(id: string): Promise<HealthCase> {
+    return request(`/cases/${id}/resume`, { method: "POST" });
+  },
+  setCaseStatus(id: string, to: "in_progress" | "follow_up_due", version: number): Promise<HealthCase> {
+    return request(`/cases/${id}/status`, json({ to, expected_version: version }));
+  },
+  caseOutcome(id: string, outcome: string, note: string | null, version: number): Promise<HealthCase> {
+    return request(`/cases/${id}/outcome`, json({ outcome, note, expected_version: version }));
+  },
+  cancelCase(id: string): Promise<HealthCase> {
+    return request(`/cases/${id}/cancel`, { method: "POST" });
+  },
+  orgCases(orgId: string): Promise<HealthCase[]> {
+    return request(`/orgs/${orgId}/cases`);
   },
 };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import type { Animal, AppEvent, Reminder } from "../types";
+import type { Animal, AppEvent, HealthCase, Reminder } from "../types";
 import BigButton from "../components/BigButton";
 import ReminderRow from "../components/ReminderRow";
 import { useT } from "../i18n";
@@ -13,7 +13,10 @@ interface Props {
   canLog: boolean;
   onVoiceLog: () => void;
   onReminderDone?: (id: string) => Promise<void> | void;
+  canReport: boolean;
   onReportProblem: () => void;
+  showCases: boolean;
+  onOpenCase: (id: string) => void;
 }
 
 const EVENT_EMOJI: Record<string, string> = {
@@ -25,14 +28,16 @@ const EVENT_EMOJI: Record<string, string> = {
   note: "📝",
 };
 
-export default function AnimalScreen({ animal, animalId, reminders, canLog, onVoiceLog, onReminderDone, onReportProblem }: Props) {
+export default function AnimalScreen({ animal, animalId, reminders, canLog, onVoiceLog, onReminderDone, canReport, onReportProblem, showCases, onOpenCase }: Props) {
   const t = useT();
   const [events, setEvents] = useState<AppEvent[] | null>(null);
+  const [cases, setCases] = useState<HealthCase[]>([]);
   const mine = reminders.filter((r) => r.animal_id === animalId);
 
   useEffect(() => {
     api.listEvents(animalId).then(setEvents).catch(() => setEvents([]));
-  }, [animalId]);
+    if (showCases) api.animalCases(animalId).then(setCases).catch(() => setCases([]));
+  }, [animalId, showCases]);
 
   const meta: string[] = [];
   if (animal?.approx_age_months) meta.push(t("animal.years", { n: Math.round(animal.approx_age_months / 12) }));
@@ -52,7 +57,31 @@ export default function AnimalScreen({ animal, animalId, reminders, canLog, onVo
       </div>
 
       {canLog && <BigButton emoji="🎙️" label={t("animal.voiceLog")} onClick={onVoiceLog} />}
-      <BigButton emoji="🚑" label={t("animal.reportProblem")} variant="secondary" onClick={onReportProblem} />
+      {canReport && <BigButton emoji="🚑" label={t("animal.reportProblem")} variant="secondary" onClick={onReportProblem} />}
+
+      {cases.length > 0 && (
+        <>
+          <div className="section-title">{t("case.list")}</div>
+          <div className="card" style={{ padding: 0 }}>
+            {cases.map((c, i) => (
+              <button
+                key={c.id}
+                className="animal-row list-btn"
+                style={{ borderTop: i ? "1px solid var(--line)" : "none" }}
+                onClick={() => onOpenCase(c.id)}
+              >
+                <div className="avatar">{c.triage_level === "red" ? "🚨" : c.triage_level === "amber" ? "🩺" : "📋"}</div>
+                <div>
+                  <div className="name" style={{ fontSize: 16 }}>
+                    {t(`status.${c.status}` as TKey)}
+                  </div>
+                  <div className="meta">{c.created_at.slice(0, 10)}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {mine.length > 0 && (
         <>

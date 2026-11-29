@@ -12,7 +12,8 @@ import IdentifyScreen from "./screens/IdentifyScreen";
 import AnimalScreen from "./screens/AnimalScreen";
 import VoiceLogScreen from "./screens/VoiceLogScreen";
 import RemindersScreen from "./screens/RemindersScreen";
-import TriageScreen from "./screens/TriageScreen";
+import CaseReportScreen from "./screens/CaseReportScreen";
+import CaseScreen from "./screens/CaseScreen";
 import SignInScreen from "./screens/SignInScreen";
 import ConsentScreen from "./screens/ConsentScreen";
 
@@ -23,8 +24,20 @@ type Screen =
   | { name: "animal"; animalId: string }
   | { name: "voice"; animalId: string }
   | { name: "reminders" }
-  | { name: "triage"; animalId?: string }
+  | { name: "caseNew"; animalId?: string }
+  | { name: "case"; caseId: string; animalId?: string }
   | { name: "consent" };
+
+/** A case id in the URL hash lets a reload resume the same case. */
+function caseFromHash(): string | null {
+  const m = /case=([A-Za-z0-9]+)/.exec(window.location.hash);
+  return m ? m[1] : null;
+}
+
+function setCaseHash(id: string | null): void {
+  const url = id ? `#case=${id}` : window.location.pathname + window.location.search;
+  window.history.replaceState(null, "", url);
+}
 
 type AuthState = "unknown" | "signedOut" | "expired" | "signedIn";
 
@@ -110,7 +123,8 @@ export default function App() {
   const selectHousehold = useCallback(
     async (hh: HouseholdAccess | null, user: Me["user"]) => {
       setHousehold(hh);
-      setScreen({ name: "home" });
+      const resume = caseFromHash();
+      setScreen(resume ? { name: "case", caseId: resume } : { name: "home" });
       if (hh) {
         saveHousehold(user.id, hh.id);
         await loadHousehold(hh);
@@ -194,7 +208,10 @@ export default function App() {
     signOutLocal(false);
   }
 
-  const go = useCallback((s: Screen) => setScreen(s), []);
+  const go = useCallback((s: Screen) => {
+    setCaseHash(s.name === "case" ? s.caseId : null);
+    setScreen(s);
+  }, []);
 
   const title =
     auth !== "signedIn"
@@ -207,8 +224,8 @@ export default function App() {
             ? t("voice.title")
             : screen.name === "reminders"
               ? t("reminders.title")
-              : screen.name === "triage"
-                ? t("triage.title")
+              : screen.name === "caseNew" || screen.name === "case"
+                ? t("case.title")
                 : screen.name === "consent"
                   ? t("consent.title")
                   : screen.name === "animal"
@@ -226,8 +243,8 @@ export default function App() {
             className="back"
             onClick={() =>
               go(
-                screen.name === "voice" || (screen.name === "triage" && screen.animalId)
-                  ? { name: "animal", animalId: screen.animalId as string }
+                (screen.name === "voice" || screen.name === "caseNew" || screen.name === "case") && screen.animalId
+                  ? { name: "animal", animalId: screen.animalId }
                   : { name: "home" }
               )
             }
@@ -304,7 +321,7 @@ export default function App() {
                 onEnrol={() => go({ name: "enrol" })}
                 onOpenAnimal={(id) => go({ name: "animal", animalId: id })}
                 onOpenReminders={() => go({ name: "reminders" })}
-                onOpenTriage={() => go({ name: "triage" })}
+                onOpenTriage={() => go({ name: "caseNew" })}
               />
             ) : screen.name === "enrol" ? (
               <EnrolScreen
@@ -332,15 +349,15 @@ export default function App() {
               />
             ) : screen.name === "reminders" ? (
               <RemindersScreen reminders={reminders} animals={animals} onDone={canCompleteReminders ? onReminderDone : undefined} />
-            ) : screen.name === "triage" ? (
-              <TriageScreen
+            ) : screen.name === "caseNew" ? (
+              <CaseReportScreen
                 animals={animals}
                 animalId={screen.animalId}
-                reminders={reminders}
-                onToast={showToast}
-                onLogged={refreshReminders}
-                onClose={() => go(screen.animalId ? { name: "animal", animalId: screen.animalId } : { name: "home" })}
+                isDemo={!!me?.is_demo}
+                onCreated={(c) => go({ name: "case", caseId: c.id, animalId: c.animal_id })}
               />
+            ) : screen.name === "case" ? (
+              <CaseScreen caseId={screen.caseId} household={household} onToast={showToast} onChanged={refreshReminders} />
             ) : screen.name === "consent" ? (
               <ConsentScreen household={household} onToast={showToast} />
             ) : (
@@ -351,7 +368,10 @@ export default function App() {
                 canLog={canLogEvents}
                 onVoiceLog={() => go({ name: "voice", animalId: screen.animalId })}
                 onReminderDone={canCompleteReminders ? onReminderDone : undefined}
-                onReportProblem={() => go({ name: "triage", animalId: screen.animalId })}
+                canReport={canEnrol}
+                onReportProblem={() => go({ name: "caseNew", animalId: screen.animalId })}
+                onOpenCase={(id) => go({ name: "case", caseId: id, animalId: screen.animalId })}
+                showCases={household.scopes.includes("cases")}
               />
             )}
           </>

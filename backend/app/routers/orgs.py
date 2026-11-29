@@ -160,7 +160,7 @@ def org_summary(
 ) -> dict:
     om = require_org_role(db, principal, org_id)
     scoped = {s: visible_household_ids(db, om, s) for s in ("animals", "events", "reminders", "cases")}
-    data = build_summary(db, scoped, village=village)
+    data = build_summary(db, scoped, village=village, org_id=org_id)
     audit(db, "org.summary_read", principal=principal, resource_type="org", resource_id=org_id, org_id=org_id,
           households=data["totals"]["households"])
     db.commit()

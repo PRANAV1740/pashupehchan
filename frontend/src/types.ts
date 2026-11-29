@@ -158,3 +158,77 @@ export interface Reminder {
   completion_source?: string | null;
   source_event_id?: string | null;
 }
+
+// ------------------------------------------------------------------ cases (WS5)
+
+export type CaseStatus =
+  | "reported"
+  | "awaiting_confirmation"
+  | "context_retrieved"
+  | "awaiting_clarification"
+  | "triaged"
+  | "awaiting_approval"
+  | "assigned"
+  | "routing_failed"
+  | "not_shared"
+  | "in_progress"
+  | "follow_up_due"
+  | "resolved"
+  | "cancelled";
+
+export type Level = "green" | "amber" | "red";
+
+export interface CaseEvent {
+  seq: number;
+  at: string;
+  actor_kind: "user" | "agent" | "system";
+  kind: string;
+  from_status: string | null;
+  to_status: string | null;
+  tool: string | null;
+  input: Record<string, unknown> | null;
+  output: Record<string, unknown> | null;
+  message: string | null;
+}
+
+export interface HealthCase {
+  id: string;
+  household_id: string;
+  animal_id: string;
+  animal_name: string;
+  species: string;
+  status: CaseStatus;
+  version: number;
+  waiting_for: string | null;
+  identity_method: "nose_match" | "nose_review" | "manual_select";
+  identity_similarity: number | null;
+  identity_confirmed: boolean;
+  reported_symptoms: string[];
+  reported_text: string | null;
+  answers: Record<string, string>;
+  extracted: { suggested?: string[]; negated?: string[]; method?: string };
+  questions: { key: string; options: string[] }[];
+  summary_text: string | null;
+  summary_sources: unknown[];
+  triage_level: Level | null;
+  triage_rule_version: string | null;
+  triage_reasons: { rule: string; detail: unknown; level: Level }[];
+  vet_review: string;
+  share_decision: "approved" | "declined" | null;
+  share_candidates: { org_id: string; name: string }[];
+  share_org_id: string | null;
+  share_org_name: string | null;
+  assignee_name: string | null;
+  delivery_status: "not_sent" | "pending" | "delivered" | "failed";
+  external_notice: "none" | "simulated";
+  delivery_attempts: number;
+  can_retry: boolean;
+  last_error: string | null;
+  follow_up_due_on: string | null;
+  outcome: string | null;
+  outcome_note: string | null;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+  timeline: CaseEvent[];
+}

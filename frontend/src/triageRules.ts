@@ -1,45 +1,54 @@
 /**
  * Triage red-flag checklist — deterministic, offline, no AI.
  *
- * The family taps the signs that apply; the case is sorted into green / amber /
- * red by the worst sign selected. A red flag ALWAYS escalates — this rule lives
- * outside any model. The app never names a disease or a medicine; it only sorts
- * urgency and routes to a vet.
+ * The rules come from triage/rules_v1.json, a byte-identical copy of the
+ * server's backend/app/triage/rules_v1.json (a backend test enforces this). The
+ * app computes the level locally ONLY to show urgent help immediately (even
+ * offline); the server's rule engine is authoritative for the case. The app
+ * never names a disease or a medicine.
  *
- * NOTE: this default checklist MUST be reviewed and signed off by a veterinarian
- * before field use.
+ * NOTE: these rules MUST be reviewed and signed off by a veterinarian before
+ * field use (rules.vet_review is "pending").
  */
 import type { TKey } from "./i18n";
+import type { Level } from "./types";
+import rules from "./triage/rules_v1.json";
 
-export type Level = "green" | "amber" | "red";
+export type { Level };
 
 export interface Symptom {
   key: string;
   emoji: string;
-  severity: Exclude<Level, "green">; // red or amber
+  severity: Exclude<Level, "green">;
   labelKey: TKey;
 }
 
-// Order matters only for display; red flags are listed first.
-export const SYMPTOMS: Symptom[] = [
-  { key: "cantStand", emoji: "🛑", severity: "red", labelKey: "symptom.cantStand" },
-  { key: "bloat", emoji: "🎈", severity: "red", labelKey: "symptom.bloat" },
-  { key: "breathing", emoji: "😮‍💨", severity: "red", labelKey: "symptom.breathing" },
-  { key: "bleeding", emoji: "🩸", severity: "red", labelKey: "symptom.bleeding" },
-  { key: "calving", emoji: "⚠️", severity: "red", labelKey: "symptom.calving" },
-  { key: "notEating", emoji: "🚫", severity: "red", labelKey: "symptom.notEating" },
-  { key: "eatingLess", emoji: "🍽️", severity: "amber", labelKey: "symptom.eatingLess" },
-  { key: "lame", emoji: "🦵", severity: "amber", labelKey: "symptom.lame" },
-  { key: "looseDung", emoji: "💩", severity: "amber", labelKey: "symptom.looseDung" },
-  { key: "lessMilk", emoji: "🥛", severity: "amber", labelKey: "symptom.lessMilk" },
-  { key: "dull", emoji: "😔", severity: "amber", labelKey: "symptom.dull" },
-];
+const EMOJI: Record<string, string> = {
+  cantStand: "🛑",
+  bloat: "🎈",
+  breathing: "😮‍💨",
+  bleeding: "🩸",
+  calving: "⚠️",
+  notEating: "🚫",
+  eatingLess: "🍽️",
+  lame: "🦵",
+  looseDung: "💩",
+  lessMilk: "🥛",
+  dull: "😔",
+};
 
-const SEVERITY_OF: Record<string, Exclude<Level, "green">> = Object.fromEntries(
-  SYMPTOMS.map((s) => [s.key, s.severity])
-);
+export const RULES = rules;
 
-/** Worst selected sign wins; nothing selected => green (just watch). */
+export const SYMPTOMS: Symptom[] = rules.symptoms.map((s) => ({
+  key: s.key,
+  emoji: EMOJI[s.key] ?? "•",
+  severity: s.severity as Exclude<Level, "green">,
+  labelKey: `symptom.${s.key}` as TKey,
+}));
+
+const SEVERITY_OF: Record<string, Exclude<Level, "green">> = Object.fromEntries(SYMPTOMS.map((s) => [s.key, s.severity]));
+
+/** Worst selected sign wins; nothing selected => green (just watch). Local preview only. */
 export function computeLevel(selected: string[]): Level {
   if (selected.some((k) => SEVERITY_OF[k] === "red")) return "red";
   if (selected.some((k) => SEVERITY_OF[k] === "amber")) return "amber";
@@ -47,4 +56,4 @@ export function computeLevel(selected: string[]): Level {
 }
 
 // National 24x7 mobile veterinary helpline.
-export const HELPLINE = "1962";
+export const HELPLINE = rules.helpline;

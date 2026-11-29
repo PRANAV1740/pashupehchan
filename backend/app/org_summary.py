@@ -6,22 +6,22 @@ each section only uses data whose scope the household consented to:
 
 * ``animals``   → enrolled-animal counts and village breakdown
 * ``reminders`` → vaccination coverage / overdue worklist
-* ``events``    → recent red/amber triage alerts
+* ``cases``     → open red/amber health cases the family shared with this org
 """
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 
 from sqlalchemy.orm import Session
 
-from .models import Animal, Event, Household, Reminder
+from .cases.state import OPEN_STATUSES
+from .models import Animal, Case, Household, Reminder
 from .reminders.engine import SCHEDULE_KEYS
 
-ALERT_WINDOW_DAYS = 7
 
 
-def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | None = None) -> dict:
+def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | None = None, org_id: str | None = None) -> dict:
     """``scoped_ids`` maps scope -> household ids this viewer may see for that scope."""
     today = date.today()
     animal_hh = scoped_ids.get("animals", set())
@@ -52,30 +52,36 @@ def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | N
     covered = sum(1 for a in covered_pool if a.id not in overdue_by_animal)
     coverage_pct = round(covered / len(covered_pool) * 100) if covered_pool else None
 
-    ev_hh = scoped_ids.get("events", set())
-    ev_animals = [a.id for a in animals if a.household_id in ev_hh]
-    since = today - timedelta(days=ALERT_WINDOW_DAYS)
-    triage_events = (
-        db.query(Event)
-        .filter(Event.animal_id.in_(ev_animals), Event.type == "triage", Event.occurred_on >= since)
-        .order_by(Event.occurred_on.desc())
+    # Alerts = open red/amber health cases the family explicitly shared with THIS
+    # organisation (consent with the 'cases' scope + per-case approval).
+    case_hh = scoped_ids.get("cases", set())
+    open_cases = (
+        db.query(Case)
+        .filter(
+            Case.share_org_id == org_id,
+            Case.household_id.in_(case_hh),
+            Case.status.in_(OPEN_STATUSES),
+            Case.triage_level.in_(("red", "amber")),
+        )
+        .order_by(Case.created_at.desc())
         .all()
-        if ev_animals
+        if (org_id and case_hh)
         else []
     )
     alert_list = []
-    for e in triage_events:
-        level = e.payload.get("level")
-        if level not in ("red", "amber"):
+    for c in open_cases:
+        a = an_by_id.get(c.animal_id)
+        if a is None:  # animal not in this viewer's 'animals' scope / village filter
             continue
-        a = an_by_id[e.animal_id]
         alert_list.append(
             {
+                "case_id": c.id,
                 "animal": a.name,
                 "species": a.species,
-                "level": level,
-                "symptoms": e.payload.get("symptoms", []),
-                "date": str(e.occurred_on),
+                "level": c.triage_level,
+                "status": c.status,
+                "symptoms": c.reported_symptoms,
+                "date": str(c.created_at.date()),
                 "village": village_of(a),
                 "household": hh_by_id[a.household_id].name,
             }
