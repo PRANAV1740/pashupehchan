@@ -17,6 +17,8 @@ import CaseScreen from "./screens/CaseScreen";
 import SignInScreen from "./screens/SignInScreen";
 import ConsentScreen from "./screens/ConsentScreen";
 import OfflineHome from "./screens/OfflineHome";
+import OrgDashboard from "./screens/OrgDashboard";
+import OrgCaseScreen from "./screens/OrgCaseScreen";
 import SyncStatus from "./components/SyncStatus";
 import {
   anyProfile,
@@ -40,7 +42,9 @@ type Screen =
   | { name: "reminders" }
   | { name: "caseNew"; animalId?: string; identity?: { method: "nose_match" | "nose_review"; similarity: number; confirmed: boolean } }
   | { name: "case"; caseId: string; animalId?: string }
-  | { name: "consent" };
+  | { name: "consent" }
+  | { name: "org"; orgId: string }
+  | { name: "orgCase"; caseId: string; orgId: string };
 
 /** A case id in the URL hash lets a reload resume the same case. */
 function caseFromHash(): string | null {
@@ -345,6 +349,8 @@ export default function App() {
                 ? t("case.title")
                 : screen.name === "consent"
                   ? t("consent.title")
+                  : screen.name === "org" || screen.name === "orgCase"
+                    ? (me?.orgs.find((o) => o.org_id === screen.orgId)?.org_name ?? "")
                   : screen.name === "animal"
                     ? t("title.animal")
                     : "PashuPehchan";
@@ -360,9 +366,11 @@ export default function App() {
             className="back"
             onClick={() =>
               go(
-                (screen.name === "voice" || screen.name === "caseNew" || screen.name === "case") && screen.animalId
-                  ? { name: "animal", animalId: screen.animalId }
-                  : { name: "home" }
+                screen.name === "orgCase"
+                  ? { name: "org", orgId: screen.orgId }
+                  : (screen.name === "voice" || screen.name === "caseNew" || screen.name === "case") && screen.animalId
+                    ? { name: "animal", animalId: screen.animalId }
+                    : { name: "home" }
               )
             }
             aria-label={t("common.back")}
@@ -456,6 +464,18 @@ export default function App() {
           <div className="spinner" />
         ) : auth !== "signedIn" ? (
           <SignInScreen expired={auth === "expired"} onSignedIn={onSignedIn} />
+        ) : screen.name === "org" ? (
+          me && me.orgs.length > 0 ? (
+            <OrgDashboard
+              org={me.orgs.find((o) => o.org_id === screen.orgId) ?? me.orgs[0]}
+              onOpenCase={(id) => go({ name: "orgCase", caseId: id, orgId: screen.orgId })}
+              onToast={showToast}
+            />
+          ) : null
+        ) : screen.name === "orgCase" ? (
+          <OrgCaseScreen caseId={screen.caseId} onToast={showToast} />
+        ) : !household && me && me.orgs.length > 0 ? (
+          <OrgDashboard org={me.orgs[0]} onOpenCase={(id) => go({ name: "orgCase", caseId: id, orgId: me.orgs[0].org_id })} onToast={showToast} />
         ) : !household ? (
           <div className="card center">
             <div style={{ fontSize: 40 }}>🏠</div>
@@ -474,6 +494,10 @@ export default function App() {
                 {household.write_scopes.length ? t("access.shared") : t("access.readOnly")} · {household.org_name}
               </div>
             )}
+            {screen.name === "home" &&
+              me?.orgs.map((o) => (
+                <BigButton key={o.org_id} emoji="🏢" label={t("org.dashboard", { org: o.org_name })} variant="secondary" onClick={() => go({ name: "org", orgId: o.org_id })} />
+              ))}
             {screen.name === "home" && me && (
               <SyncStatus
                 items={queue}
@@ -581,6 +605,10 @@ export default function App() {
           onShare={() => {
             setAccountOpen(false);
             go({ name: "consent" });
+          }}
+          onOpenOrg={(orgId) => {
+            setAccountOpen(false);
+            go({ name: "org", orgId });
           }}
           onSignOut={signOut}
           onClose={() => setAccountOpen(false)}

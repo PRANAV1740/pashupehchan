@@ -31,7 +31,7 @@ export default function Home({ household, animals, reminders, embedder, canEnrol
       )}
       <BigButton emoji="🔍" label={t("home.identify")} hint={t("home.identifyHint")} onClick={onIdentify} />
       {canEnrol && <BigButton emoji="➕" label={t("home.enrol")} hint={t("home.enrolHint")} variant="secondary" onClick={onEnrol} />}
-      {animals.length > 0 && (
+      {canEnrol && animals.length > 0 && (
         <BigButton emoji="🚑" label={t("home.help")} hint={t("home.helpHint")} variant="secondary" onClick={onOpenTriage} />
       )}
 

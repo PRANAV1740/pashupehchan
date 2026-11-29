@@ -61,17 +61,18 @@ def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | N
             Case.share_org_id == org_id,
             Case.household_id.in_(case_hh),
             Case.status.in_(OPEN_STATUSES),
-            Case.triage_level.in_(("red", "amber")),
         )
         .order_by(Case.created_at.desc())
         .all()
         if (org_id and case_hh)
         else []
     )
+    if village:  # same village filter as every other section
+        open_cases = [c for c in open_cases if c.household_id in hh_by_id]
     alert_list = []
     for c in open_cases:
         a = an_by_id.get(c.animal_id)
-        if a is None:  # animal not in this viewer's 'animals' scope / village filter
+        if a is None or c.triage_level not in ("red", "amber"):  # out of scope/filter, or not urgent
             continue
         alert_list.append(
             {
@@ -135,6 +136,8 @@ def build_summary(db: Session, scoped_ids: dict[str, set[str]], village: str | N
             "coverage_pct": coverage_pct,
             "overdue_vaccinations": len(overdue),
             "open_alerts": len(alert_list),
+            "open_cases": len(open_cases),
+            "followups_overdue": sum(1 for c in open_cases if c.follow_up_due_on and c.follow_up_due_on < today),
         },
         "villages": villages,
         "overdue_list": overdue_list[:50],
