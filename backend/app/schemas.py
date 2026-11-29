@@ -220,6 +220,15 @@ class IdentifyResult(BaseModel):
     best: MatchCandidate | None = None
     candidates: list[MatchCandidate] = Field(default_factory=list)
     message: str
+    embedder: str | None = None
+    gallery_prints: int = 0         # compatible enrolled prints compared
+    incompatible_prints: int = 0    # prints from another embedder/version (need re-enrolment)
+    thresholds: str = "default-uncalibrated"
+
+
+class DuplicateCheckResult(BaseModel):
+    candidates: list[MatchCandidate] = Field(default_factory=list)
+    threshold: float
 
 
 EventType = Literal["vaccination", "deworming", "illness", "breeding", "note", "triage"]

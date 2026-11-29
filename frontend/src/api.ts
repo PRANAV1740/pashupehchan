@@ -10,6 +10,7 @@ import type {
   Household,
   HouseholdAccess,
   IdentifyResult,
+  MatchCandidate,
   Me,
   OrgPublic,
   Reminder,
@@ -28,7 +29,9 @@ const BASE =
 export class ApiError extends Error {
   constructor(
     public status: number,
-    public code: string
+    public code: string,
+    /** The server's raw `detail` (may be a structured object, e.g. possible_duplicate). */
+    public detail?: unknown
   ) {
     super(`${status}: ${code}`);
   }
@@ -47,9 +50,16 @@ async function request<T>(path: string, init: RequestInit = {}, opts: { auth?: b
   const res = await fetch(`${BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     let code = res.statusText;
+    let detail: unknown;
     try {
       const body = await res.json();
-      code = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      detail = body.detail;
+      code =
+        typeof detail === "string"
+          ? detail
+          : detail && typeof detail === "object" && "code" in detail
+            ? String((detail as { code: unknown }).code)
+            : JSON.stringify(detail);
     } catch {
       /* not JSON */
     }
@@ -57,7 +67,7 @@ async function request<T>(path: string, init: RequestInit = {}, opts: { auth?: b
       clearToken();
       onUnauthorized?.();
     }
-    throw new ApiError(res.status, code);
+    throw new ApiError(res.status, code, detail);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -141,10 +151,19 @@ export const api = {
     return request("/animals", json(input));
   },
 
-  enrol(animalId: string, shots: Blob[]): Promise<EnrolResult> {
+  /** On an animal's first enrolment the server refuses look-alikes (409 possible_duplicate)
+   *  unless the family confirmed it is a different animal (`confirmNew`). */
+  enrol(animalId: string, shots: Blob[], confirmNew = false): Promise<EnrolResult> {
     const form = new FormData();
     shots.forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
+    if (confirmNew) form.append("confirm_new", "true");
     return request(`/animals/${animalId}/enrol`, { method: "POST", body: form });
+  },
+
+  duplicateCheck(householdId: string, shots: Blob[]): Promise<{ candidates: MatchCandidate[]; threshold: number }> {
+    const form = new FormData();
+    shots.forEach((b, i) => form.append("files", b, `shot-${i}.jpg`));
+    return request(`/households/${householdId}/duplicate-check`, { method: "POST", body: form });
   },
 
   identify(householdId: string, shot: Blob): Promise<IdentifyResult> {

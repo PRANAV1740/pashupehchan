@@ -52,10 +52,24 @@ class Settings(BaseSettings):
     # Identity thresholds. Tuned conservatively; fine-tune on field data later.
     match_accept_threshold: float = 0.72   # cosine similarity to call it a confident match
     match_review_threshold: float = 0.55   # below accept but above this -> send to a human
+    # A confident match must also beat the runner-up by this margin; otherwise a human reviews.
+    match_min_margin: float = 0.03
+    # New-animal photos this similar to an enrolled animal trigger "is this the same
+    # animal?" before enrolling. Also uncalibrated; same-animal photos score ~0.99 on
+    # the synthetic pipeline data, different synthetic textures ~0.84.
+    duplicate_threshold: float = 0.90
+    # Provenance of the thresholds above, shown to users and in results. Change only
+    # after calibrating on real, held-out validation data (backend/noseprint_eval).
+    thresholds_source: str = "default-uncalibrated"
     quality_min_sharpness: float = 60.0    # variance-of-Laplacian floor
     quality_min_brightness: float = 40.0   # mean luma floor (0-255)
     quality_max_brightness: float = 225.0  # mean luma ceiling (0-255)
     enrol_shots: int = 5
+    # Upload safety (WS3).
+    max_upload_bytes: int = 8 * 1024 * 1024   # per photo
+    max_enrol_files: int = 10                  # per request
+    max_image_pixels: int = 40_000_000         # decompression-bomb guard
+    min_image_side: int = 64
 
     @property
     def effective_database_url(self) -> str:
