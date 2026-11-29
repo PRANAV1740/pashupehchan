@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api";
 import BigButton from "../components/BigButton";
 import { newClientId } from "../ids";
+import { queueEvent } from "../offline/sync";
 import { useI18n } from "../i18n";
 import type { TKey } from "../i18n";
 import type { VaccineKey } from "../types";
@@ -16,6 +17,10 @@ interface Props {
   species: string;
   onSaved: () => void;
   onToast: (msg: string) => void;
+  /** Where to queue the event when there is no connection. */
+  queueTo: { userId: string; householdId: string };
+  /** Bounded offline mode: always queue on the phone. */
+  offline?: boolean;
 }
 
 const TYPES: { type: LogType; emoji: string; key: TKey }[] = [
@@ -41,7 +46,7 @@ function isoDaysAgo(n: number): string {
  * clarification needed, and nothing is saved until the farmer confirms on the
  * check screen. Tap-only logging always works.
  */
-export default function VoiceLogScreen({ animalId, animalName, species, onSaved, onToast }: Props) {
+export default function VoiceLogScreen({ animalId, animalName, species, onSaved, onToast, queueTo, offline }: Props) {
   const { t, lang } = useI18n();
   const [type, setType] = useState<LogType | null>(null);
   const [vaccine, setVaccine] = useState<VaccineKey | null | undefined>(undefined); // undefined = not chosen, null = not sure
@@ -104,21 +109,36 @@ export default function VoiceLogScreen({ animalId, animalName, species, onSaved,
     setSaving(true);
     setError(null);
     const note = transcript.trim();
+    const input = {
+      animal_id: animalId,
+      type,
+      vaccine: type === "vaccination" ? (vaccine ?? null) : null,
+      note_text: note || null,
+      source: note ? "voice" : "icon",
+      occurred_on: date,
+      payload: note ? { transcript: note, lang, extraction: "voice-extract-v1", clarifications: ext?.clarifications ?? [] } : null,
+      client_id: clientIdRef.current,
+    };
+    // Keep it on the phone (same client_id => the later sync can never duplicate it).
+    const keepOnPhone = async () => {
+      await queueEvent({ userId: queueTo.userId, householdId: queueTo.householdId, animalName, payload: input });
+      onToast(t("sync.queuedToast"));
+      onSaved();
+    };
+    if (offline || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      await keepOnPhone();
+      return;
+    }
     try {
-      await api.createEvent({
-        animal_id: animalId,
-        type,
-        vaccine: type === "vaccination" ? (vaccine ?? null) : null,
-        note_text: note || null,
-        source: note ? "voice" : "icon",
-        occurred_on: date,
-        payload: note ? { transcript: note, lang, extraction: "voice-extract-v1", clarifications: ext?.clarifications ?? [] } : null,
-        client_id: clientIdRef.current,
-      });
+      await api.createEvent(input);
       onToast(t("voice.savedToast"));
       onSaved();
     } catch (e) {
-      if (e instanceof ApiError && e.code === "vaccine_not_applicable") setError(t("voice.err.vaccine_not_applicable"));
+      if (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) {
+        await keepOnPhone(); // no connection / server down: queue instead of losing it
+        return;
+      }
+      if (e.code === "vaccine_not_applicable") setError(t("voice.err.vaccine_not_applicable"));
       else setError(t("voice.saveFailed", { msg: e instanceof ApiError ? e.code : (e as Error).message }));
       setSaving(false);
     }

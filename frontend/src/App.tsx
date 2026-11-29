@@ -16,6 +16,20 @@ import CaseReportScreen from "./screens/CaseReportScreen";
 import CaseScreen from "./screens/CaseScreen";
 import SignInScreen from "./screens/SignInScreen";
 import ConsentScreen from "./screens/ConsentScreen";
+import OfflineHome from "./screens/OfflineHome";
+import SyncStatus from "./components/SyncStatus";
+import {
+  anyProfile,
+  clearUser,
+  forgetOtherUsersCache,
+  getAnimals,
+  listQueue,
+  saveAnimals,
+  saveProfile,
+  type CachedAnimal,
+  type QueuedEvent,
+} from "./offline/db";
+import { discardItem, pruneSynced, retryItem, syncNow } from "./offline/sync";
 
 type Screen =
   | { name: "home" }
@@ -60,12 +74,19 @@ export default function App() {
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [screen, setScreen] = useState<Screen>({ name: "home" });
-  const [conn, setConn] = useState<"connecting" | "waking" | "online" | "offline">("connecting");
+  const [conn, setConn] = useState<"connecting" | "waking" | "online" | "offline" | "offlineMode">("connecting");
+  const [queue, setQueue] = useState<QueuedEvent[]>([]);
+  const [offlineAvailable, setOfflineAvailable] = useState(false);
+  const [offlineAnimals, setOfflineAnimals] = useState<CachedAnimal[]>([]);
+  const [offlineLog, setOfflineLog] = useState<CachedAnimal | null>(null);
+  const [updateWorker, setUpdateWorker] = useState<ServiceWorker | null>(null);
   const [embedder, setEmbedder] = useState<string>("");
   const [toast, setToast] = useState<string | null>(null);
   const [langOpen, setLangOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const connectingRef = useRef(false);
+  // Set when the farmer chooses offline mode: stops the reconnect loop from overriding it.
+  const offlineChosenRef = useRef(false);
 
   const canEnrol = household?.access_via === "member";
   const canLogEvents = !!household?.write_scopes.includes("events");
@@ -137,8 +158,92 @@ export default function App() {
     const m = await api.me();
     setMe(m);
     setAuth("signedIn");
+    // Minimal profile for the bounded offline mode (no token, no records beyond animal names).
+    saveProfile({
+      user_id: m.user.id,
+      name: m.user.name,
+      is_demo: m.is_demo,
+      households: m.households.map(({ id, name, access_via, role, org_name, scopes, write_scopes, is_demo }) => ({
+        id, name, access_via, role, org_name, scopes, write_scopes, is_demo,
+      })),
+    })
+      .then(() => forgetOtherUsersCache(m.user.id))
+      .catch(() => {});
     await selectHousehold(pickHousehold(m), m.user);
   }, [selectHousehold]);
+
+  // ------------------------------------------------------------ offline queue
+  const refreshQueue = useCallback(async () => {
+    if (me) setQueue(await listQueue(me.user.id).catch(() => []));
+  }, [me]);
+
+  const runSync = useCallback(
+    async (force = false) => {
+      if (!me || conn !== "online") return;
+      const out = await syncNow(me.user.id, (p) => api.createEvent(p), { force }).catch(() => null);
+      await refreshQueue();
+      if (out && out.synced > 0) {
+        showToast(t("sync.sentToast", { n: out.synced }));
+        refreshReminders().catch(() => {});
+      }
+    },
+    [me, conn, refreshQueue, refreshReminders, showToast, t]
+  );
+
+  useEffect(() => {
+    if (!me) return;
+    pruneSynced(me.user.id).catch(() => {});
+    refreshQueue();
+    runSync();
+    const onOnline = () => runSync();
+    window.addEventListener("online", onOnline);
+    const timer = window.setInterval(() => runSync(), 30_000);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.clearInterval(timer);
+    };
+  }, [me, refreshQueue, runSync]);
+
+  // Keep the minimal animal list for offline use.
+  useEffect(() => {
+    if (me && household && conn === "online") saveAnimals(me.user.id, household.id, animals).catch(() => {});
+  }, [me, household, animals, conn]);
+
+  // A new app version is waiting (see main.tsx).
+  useEffect(() => {
+    const onUpdate = (e: Event) => setUpdateWorker((e as CustomEvent<ServiceWorker>).detail);
+    window.addEventListener("pashu-update", onUpdate);
+    return () => window.removeEventListener("pashu-update", onUpdate);
+  }, []);
+
+  /** Open the deliberately limited offline mode from the cached profile. */
+  const enterOffline = useCallback(async () => {
+    const profile = await anyProfile().catch(() => undefined);
+    if (!profile || !getToken()) {
+      setOfflineAvailable(false);
+      showToast(t("offline.noCache"));
+      return;
+    }
+    const hh =
+      profile.households.find((h) => h.id === getSavedHousehold(profile.user_id)) ??
+      profile.households.find((h) => h.access_via === "member") ??
+      profile.households[0];
+    if (!hh) return;
+    setMe({
+      user: { id: profile.user_id, name: profile.name, phone: "", is_demo: profile.is_demo },
+      session_method: "pin",
+      session_expires_at: "",
+      is_demo: profile.is_demo,
+      households: profile.households as HouseholdAccess[],
+      orgs: [],
+    });
+    setHousehold(hh as HouseholdAccess);
+    setOfflineAnimals(await getAnimals(profile.user_id, hh.id));
+    setQueue(await listQueue(profile.user_id));
+    offlineChosenRef.current = true;
+    setAuth("signedIn");
+    setConn("offlineMode");
+  }, [showToast, t]);
 
   const onReminderDone = useCallback(
     async (id: string) => {
@@ -161,10 +266,17 @@ export default function App() {
     connectingRef.current = true;
     setConn("connecting");
     const deadline = Date.now() + 180_000;
+    const cached = !!getToken() && !!(await anyProfile().catch(() => undefined));
+    setOfflineAvailable(cached);
     try {
-      while (Date.now() < deadline) {
+      if (cached && typeof navigator !== "undefined" && navigator.onLine === false) {
+        await enterOffline();
+        return;
+      }
+      while (Date.now() < deadline && !offlineChosenRef.current) {
         try {
           const h = await api.health(45000);
+          if (offlineChosenRef.current) return;
           setEmbedder(h.embedder);
           setConn("online");
           if (getToken()) {
@@ -179,15 +291,16 @@ export default function App() {
           }
           return;
         } catch {
+          if (offlineChosenRef.current) return;
           setConn("waking");
           await new Promise((r) => setTimeout(r, 2000));
         }
       }
-      setConn("offline");
+      if (!offlineChosenRef.current) setConn("offline");
     } finally {
       connectingRef.current = false;
     }
-  }, [loadMe]);
+  }, [loadMe, enterOffline]);
 
   useEffect(() => {
     connect();
@@ -199,12 +312,16 @@ export default function App() {
   }
 
   async function signOut() {
+    const unsent = queue.filter((i) => i.status !== "synced").length;
+    if (unsent > 0 && !window.confirm(t("sync.signoutWarn", { n: unsent }))) return;
     setAccountOpen(false);
     try {
       await api.logout();
     } catch {
       /* already invalid: clear locally anyway */
     }
+    if (me) await clearUser(me.user.id).catch(() => {});
+    setQueue([]);
     signOutLocal(false);
   }
 
@@ -275,11 +392,22 @@ export default function App() {
         </button>
       </div>
 
+      {updateWorker && (
+        <div className="update-strip">
+          {t("update.available")}{" "}
+          <button className="done-btn" onClick={() => updateWorker.postMessage("SKIP_WAITING")}>
+            {t("update.reload")}
+          </button>
+        </div>
+      )}
       <div className="content">
         {conn === "connecting" || conn === "waking" ? (
           <div className="card center">
             <div className="spinner" />
             {conn === "waking" && <p className="muted">{t("offline.waking")}</p>}
+            {conn === "waking" && offlineAvailable && (
+              <BigButton emoji="📴" label={t("offline.continue")} variant="secondary" onClick={enterOffline} />
+            )}
           </div>
         ) : conn === "offline" ? (
           <div className="card center">
@@ -287,7 +415,43 @@ export default function App() {
             <h3>{t("offline.title")}</h3>
             <p className="muted">{t("offline.body")}</p>
             <BigButton emoji="🔄" label={t("offline.retry")} onClick={connect} />
+            {offlineAvailable && <BigButton emoji="📴" label={t("offline.continue")} variant="secondary" onClick={enterOffline} />}
           </div>
+        ) : conn === "offlineMode" && me && household ? (
+          offlineLog ? (
+            <VoiceLogScreen
+              animalId={offlineLog.id}
+              animalName={offlineLog.name}
+              species={offlineLog.species}
+              offline
+              queueTo={{ userId: me.user.id, householdId: household.id }}
+              onSaved={async () => {
+                setOfflineLog(null);
+                setQueue(await listQueue(me.user.id));
+              }}
+              onToast={showToast}
+            />
+          ) : (
+            <OfflineHome
+              householdName={household.name}
+              animals={offlineAnimals}
+              queue={queue}
+              onLog={(a) => setOfflineLog(a)}
+              onReconnect={() => {
+                setOfflineLog(null);
+                offlineChosenRef.current = false;
+                connect();
+              }}
+              onRetry={async (id) => {
+                await retryItem(id);
+                setQueue(await listQueue(me.user.id));
+              }}
+              onDiscard={async (id) => {
+                await discardItem(id);
+                setQueue(await listQueue(me.user.id));
+              }}
+            />
+          )
         ) : auth === "unknown" ? (
           <div className="spinner" />
         ) : auth !== "signedIn" ? (
@@ -309,6 +473,21 @@ export default function App() {
               <div className="notice">
                 {household.write_scopes.length ? t("access.shared") : t("access.readOnly")} · {household.org_name}
               </div>
+            )}
+            {screen.name === "home" && me && (
+              <SyncStatus
+                items={queue}
+                online={conn === "online"}
+                onSyncNow={() => runSync(true)}
+                onRetry={async (id) => {
+                  await retryItem(id);
+                  await runSync(true);
+                }}
+                onDiscard={async (id) => {
+                  await discardItem(id);
+                  await refreshQueue();
+                }}
+              />
             )}
             {screen.name === "home" ? (
               <Home
@@ -353,8 +532,10 @@ export default function App() {
                 animalId={screen.animalId}
                 animalName={animals.find((a) => a.id === screen.animalId)?.name ?? t("common.animal")}
                 species={animals.find((a) => a.id === screen.animalId)?.species ?? "cattle"}
+                queueTo={{ userId: me!.user.id, householdId: household.id }}
                 onSaved={async () => {
                   await refreshReminders();
+                  await refreshQueue();
                   go({ name: "animal", animalId: screen.animalId });
                 }}
                 onToast={showToast}

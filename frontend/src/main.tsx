@@ -12,18 +12,39 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>
 );
 
-// No service worker: unregister any previously-installed one and clear its
-// caches so nobody is stuck on a stale cached build. (The offline app-shell
-// cache caused more confusion than value for a backend-dependent app.)
+/**
+ * Service worker: production builds only (see sw-template.js). A new build waits
+ * in the background; the app shows "update available — reload", which activates
+ * it. In development any old worker is removed so the dev server is never shadowed.
+ */
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker
-    .getRegistrations()
-    .then((regs) => regs.forEach((r) => r.unregister()))
-    .catch(() => {});
-}
-if (typeof caches !== "undefined") {
-  caches
-    .keys()
-    .then((keys) => keys.forEach((k) => caches.delete(k)))
-    .catch(() => {});
+  if (import.meta.env.PROD) {
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!reloading) {
+        reloading = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => {
+        const announce = (worker: ServiceWorker) => window.dispatchEvent(new CustomEvent("pashu-update", { detail: worker }));
+        if (reg.waiting && navigator.serviceWorker.controller) announce(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const w = reg.installing;
+          w?.addEventListener("statechange", () => {
+            if (w.state === "installed" && navigator.serviceWorker.controller) announce(w);
+          });
+        });
+      })
+      .catch(() => {
+        /* offline shell unavailable; the app still works online */
+      });
+  } else {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => r.unregister()))
+      .catch(() => {});
+  }
 }
