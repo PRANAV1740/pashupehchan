@@ -39,6 +39,16 @@ designed for people who don't type.
 string exists in all 9 (enforced by a test). Translations other than English are a first pass,
 pending native review.
 
+## Accuracy status
+
+**No identification accuracy has been measured on real animals yet.** The evaluation harness
+(`backend/noseprint_eval`) has only been run on synthetic textures, so its numbers are pipeline
+checks, not accuracy claims. Any accuracy figure presented elsewhere (for example in a pitch
+deck, based on a public dataset) has **not been reproduced in this repository**. Until consented
+real-animal data is collected under [`docs/noseprint-data-protocol.md`](docs/noseprint-data-protocol.md)
+and evaluated, the correct statement is "not yet measured". See
+[`docs/limitations.md`](docs/limitations.md).
+
 ## What is real, and what is not (yet)
 
 | Real and tested | Simulated or pending |
